@@ -24,10 +24,13 @@ import com.DM.CRM.security.JwtPayload;
 import com.DM.CRM.security.JwtService;
 import com.DM.CRM.security.TokenCryptoService;
 import com.DM.CRM.security.TotpService;
+import com.DM.CRM.service.AccountEmailService;
 import com.DM.CRM.service.AuditService;
 import com.DM.CRM.service.AuthService;
 import com.DM.CRM.service.LoginAttemptService;
 import com.DM.CRM.util.HashUtil;
+import com.DM.CRM.util.PasswordPolicy;
+import com.DM.CRM.util.TokenGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,6 +55,9 @@ public class AuthServiceImpl implements AuthService {
 
     private static final String BAD_CREDENTIALS = "Invalid email or password";
     private static final String BAD_TOKEN = "Invalid or expired token";
+    private static final String BAD_LINK = "This link is invalid or has expired. Ask for a new one.";
+    private static final Duration RESET_LIFETIME = Duration.ofMinutes(60);
+    private static final Duration INVITE_LIFETIME = Duration.ofHours(72);
 
     private final UserRepository userRepository;
     private final MfaSecretRepository mfaSecretRepository;
@@ -65,6 +71,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;
     private final SecurityProperties properties;
     private final AuditService auditService;
+    private final AccountEmailService accountEmailService;
 
     private final SecureRandom secureRandom = new SecureRandom();
     /** Compared against when the email is unknown, so unknown and known emails take the same time. */
@@ -81,7 +88,8 @@ public class AuthServiceImpl implements AuthService {
                            PasswordEncoder passwordEncoder,
                            UserMapper userMapper,
                            SecurityProperties properties,
-                           AuditService auditService) {
+                           AuditService auditService,
+                           AccountEmailService accountEmailService) {
         this.userRepository = userRepository;
         this.mfaSecretRepository = mfaSecretRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -94,6 +102,7 @@ public class AuthServiceImpl implements AuthService {
         this.userMapper = userMapper;
         this.properties = properties;
         this.auditService = auditService;
+        this.accountEmailService = accountEmailService;
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -262,6 +271,70 @@ public class AuthServiceImpl implements AuthService {
 
         auditService.record(AuditCategory.SECURITY, null, userId, "Two-step login turned on for " + user.getEmail());
         return new MfaSecretResponse(null, null, null, true);
+    }
+
+    @Override
+    public void forgotPassword(ForgotPasswordRequest request) {
+        String email = request.email().trim().toLowerCase();
+        Optional<User> found = userRepository.findByEmailIgnoreCase(email);
+        if (found.isEmpty()) {
+            return;
+        }
+        User user = found.get();
+        String rawToken = TokenGenerator.newToken();
+        Instant now = Instant.now();
+        if (user.getStatus() == EntityStatus.ACTIVE) {
+            user.setResetTokenHash(HashUtil.sha256Hex(rawToken));
+            user.setResetExpiresAt(now.plus(RESET_LIFETIME));
+            userRepository.save(user);
+            accountEmailService.sendPasswordReset(user, rawToken);
+        } else if (user.getStatus() == EntityStatus.INVITED) {
+            // an invited person who lost the first email gets a fresh invite link
+            user.setInviteTokenHash(HashUtil.sha256Hex(rawToken));
+            user.setInviteExpiresAt(now.plus(INVITE_LIFETIME));
+            userRepository.save(user);
+            accountEmailService.sendInvite(user, rawToken);
+        }
+        // DISABLED or INACTIVE accounts get nothing, and the answer looks the same
+    }
+
+    @Override
+    public void resetPassword(ResetPasswordRequest request) {
+        String hash = HashUtil.sha256Hex(request.token().trim());
+        boolean fromInvite = false;
+        Optional<User> found = userRepository.findByResetTokenHash(hash);
+        if (found.isEmpty()) {
+            found = userRepository.findByInviteTokenHash(hash);
+            fromInvite = true;
+        }
+        User user = found.orElseThrow(() -> new ValidationException(BAD_LINK));
+        Instant expiry = fromInvite ? user.getInviteExpiresAt() : user.getResetExpiresAt();
+        Instant now = Instant.now();
+        if (expiry == null || expiry.isBefore(now)) {
+            throw new ValidationException(BAD_LINK);
+        }
+        if (user.getStatus() != EntityStatus.ACTIVE && user.getStatus() != EntityStatus.INVITED) {
+            throw new ValidationException(BAD_LINK);
+        }
+        PasswordPolicy.validate(request.password());
+
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setPasswordChangedAt(now);
+        user.setFailedLoginCount(0);
+        user.setLockedUntil(null);
+        user.setResetTokenHash(null);
+        user.setResetExpiresAt(null);
+        user.setInviteTokenHash(null);
+        user.setInviteExpiresAt(null);
+        if (user.getStatus() == EntityStatus.INVITED) {
+            user.setStatus(EntityStatus.ACTIVE);
+        }
+        userRepository.save(user);
+        // anyone signed in with the old password is signed out
+        refreshTokenRepository.revokeAllForUser(user.getId());
+
+        auditService.record(AuditCategory.SECURITY, null, user.getId(),
+                (fromInvite ? "Invite accepted and password set for " : "Password reset for ") + user.getEmail());
     }
 
     // ---------- helpers ----------

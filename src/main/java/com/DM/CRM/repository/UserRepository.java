@@ -21,6 +21,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByRoleAndStatus(Role role, EntityStatus status);
 
+    /** Forgot-password link: the token is stored as SHA-256 hash only. */
+    Optional<User> findByResetTokenHash(String resetTokenHash);
+
+    /** Invite link: the token is stored as SHA-256 hash only. */
+    Optional<User> findByInviteTokenHash(String inviteTokenHash);
+
     @Query("select u from User u where "
             + "(:q is null or lower(u.fullName) like lower(concat('%', :q, '%')) or lower(u.email) like lower(concat('%', :q, '%'))) "
             + "and (:role is null or u.role = :role) "

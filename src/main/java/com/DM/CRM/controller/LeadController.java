@@ -7,6 +7,7 @@ import com.DM.CRM.dto.requestDto.LeadStatusRequest;
 import com.DM.CRM.dto.requestDto.LeadUpdateRequest;
 import com.DM.CRM.dto.requestDto.PipelineConfigRequest;
 import com.DM.CRM.dto.responseDto.ApiResponse;
+import com.DM.CRM.dto.responseDto.ClientResponse;
 import com.DM.CRM.dto.responseDto.LeadDetailResponse;
 import com.DM.CRM.dto.responseDto.LeadExportResponse;
 import com.DM.CRM.dto.responseDto.LeadImportResponse;
@@ -148,6 +149,13 @@ public class LeadController {
     @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
     public ApiResponse<LeadResponse> changeStage(@PathVariable Long id, @Valid @RequestBody LeadStatusRequest request) {
         return ApiResponse.success(leadService.changeStage(id, request), "Stage changed");
+    }
+
+    @PostMapping("/{id}/convert")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('OWNER')")
+    public ApiResponse<ClientResponse> convert(@PathVariable Long id) {
+        return ApiResponse.success(leadService.convertToClient(id), "Lead converted to client");
     }
 
     @PatchMapping("/{id}/owner")

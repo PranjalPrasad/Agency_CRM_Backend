@@ -5,6 +5,7 @@ import com.DM.CRM.dto.requestDto.LeadOwnerRequest;
 import com.DM.CRM.dto.requestDto.LeadRequest;
 import com.DM.CRM.dto.requestDto.LeadStatusRequest;
 import com.DM.CRM.dto.requestDto.LeadUpdateRequest;
+import com.DM.CRM.dto.responseDto.ClientResponse;
 import com.DM.CRM.dto.responseDto.LeadDetailResponse;
 import com.DM.CRM.dto.responseDto.LeadResponse;
 import com.DM.CRM.dto.responseDto.LeadStatsResponse;
@@ -31,6 +32,9 @@ public interface LeadService {
 
     /** Moves the lead to another stage. A Lost stage needs a reason. */
     LeadResponse changeStage(Long id, LeadStatusRequest request);
+
+    /** Makes a new client from this lead and hides the lead from the Leads screen. Owner only. */
+    ClientResponse convertToClient(Long id);
 
     LeadResponse changeOwner(Long id, LeadOwnerRequest request);
 

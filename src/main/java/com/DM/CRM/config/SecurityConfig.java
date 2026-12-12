@@ -20,7 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Open: login, webhooks, OAuth callbacks, health. Everything else needs a valid token.
+ * Open: login, forgot/reset password, webhooks, OAuth callbacks, health. Everything else needs a valid token.
  * @PreAuthorize on controllers does the role check (method security is switched on here).
  */
 @Configuration
@@ -70,7 +70,8 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/mfa/verify", "/api/auth/refresh").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/mfa/verify", "/api/auth/refresh",
+                                "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api/webhooks/**").permitAll()
                         .requestMatchers("/api/integrations/meta/oauth/callback",
                                 "/api/integrations/google/oauth/callback").permitAll()

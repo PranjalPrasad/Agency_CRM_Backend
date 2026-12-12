@@ -1,9 +1,11 @@
 package com.DM.CRM.controller;
 
+import com.DM.CRM.dto.requestDto.ForgotPasswordRequest;
 import com.DM.CRM.dto.requestDto.LoginRequest;
 import com.DM.CRM.dto.requestDto.MfaSecretRequest;
 import com.DM.CRM.dto.requestDto.MfaVerifyRequest;
 import com.DM.CRM.dto.requestDto.RefreshTokenRequest;
+import com.DM.CRM.dto.requestDto.ResetPasswordRequest;
 import com.DM.CRM.dto.responseDto.*;
 import com.DM.CRM.service.AuthService;
 import com.DM.CRM.service.LoginAttemptService;
@@ -18,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Public: login, mfa/verify, refresh. Everything else needs a token (see SecurityConfig).
- * forgot-password and reset-password are added after the email provider exists (Steps 7 and 11).
+ * Public: login, mfa/verify, refresh, forgot-password, reset-password (see SecurityConfig).
+ * Everything else needs a token.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -62,6 +64,18 @@ public class AuthController {
     public ApiResponse<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
         authService.logout(request);
         return ApiResponse.success(null, "Signed out");
+    }
+
+    @PostMapping("/forgot-password")
+    public ApiResponse<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.forgotPassword(request);
+        return ApiResponse.success(null, "If this email belongs to an account, a reset link is on its way.");
+    }
+
+    @PostMapping("/reset-password")
+    public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ApiResponse.success(null, "Password saved. You can sign in now.");
     }
 
     @GetMapping("/me")

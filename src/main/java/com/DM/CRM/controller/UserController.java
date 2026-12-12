@@ -2,7 +2,9 @@ package com.DM.CRM.controller;
 
 import com.DM.CRM.dto.requestDto.UserClientAccessRequest;
 import com.DM.CRM.dto.requestDto.UserRequest;
+import com.DM.CRM.dto.requestDto.UserStatusRequest;
 import com.DM.CRM.dto.responseDto.ApiResponse;
+import com.DM.CRM.dto.responseDto.InviteResponse;
 import com.DM.CRM.dto.responseDto.PageResponse;
 import com.DM.CRM.dto.responseDto.UserClientAccessResponse;
 import com.DM.CRM.dto.responseDto.UserResponse;
@@ -13,6 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,7 +26,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Step 2 endpoints. Step 4 adds PATCH /{id}/status, POST /{id}/invite and GET /api/roles/matrix.
+ * /api/users. Leave the password out of POST to send an invite email instead.
+ * The role matrix is in RoleMatrixController (GET /api/roles/matrix).
  */
 @RestController
 @RequestMapping("/api/users")
@@ -62,6 +66,19 @@ public class UserController {
     @PreAuthorize("hasRole('OWNER')")
     public ApiResponse<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
         return ApiResponse.success(userService.update(id, request), "User updated");
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('OWNER')")
+    public ApiResponse<UserResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody UserStatusRequest request) {
+        return ApiResponse.success(userService.changeStatus(id, request), "Status updated");
+    }
+
+    @PostMapping("/{id}/invite")
+    @PreAuthorize("hasRole('OWNER')")
+    public ApiResponse<InviteResponse> invite(@PathVariable Long id) {
+        InviteResponse response = userService.invite(id);
+        return ApiResponse.success(response, response.emailSent() ? "Invite sent" : "Invite saved, but the email could not be sent");
     }
 
     @PutMapping("/{id}/clients")

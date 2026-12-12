@@ -81,6 +81,10 @@ public class Lead extends BaseEntity {
     @Column(name = "lost_reason", length = 200)
     private String lostReason;
 
+    /** Set when this lead was converted into a client. */
+    @Column(name = "converted_client_id")
+    private Long convertedClientId;
+
     public Lead() {
     }
 
@@ -143,6 +147,9 @@ public class Lead extends BaseEntity {
 
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+
+    public Long getConvertedClientId() { return convertedClientId; }
+    public void setConvertedClientId(Long convertedClientId) { this.convertedClientId = convertedClientId; }
 
     public String getLostReason() { return lostReason; }
     public void setLostReason(String lostReason) { this.lostReason = lostReason; }

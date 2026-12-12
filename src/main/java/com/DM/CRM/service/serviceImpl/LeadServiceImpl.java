@@ -1,6 +1,9 @@
 package com.DM.CRM.service.serviceImpl;
 
+import com.DM.CRM.dto.requestDto.ClientRequest;
 import com.DM.CRM.dto.requestDto.LeadActivityRequest;
+import com.DM.CRM.dto.responseDto.ClientResponse;
+import com.DM.CRM.service.ClientService;
 import com.DM.CRM.dto.requestDto.LeadOwnerRequest;
 import com.DM.CRM.dto.requestDto.LeadRequest;
 import com.DM.CRM.dto.requestDto.LeadStatusRequest;
@@ -95,6 +98,7 @@ public class LeadServiceImpl implements LeadService {
     private final AuditService auditService;
     private final NotificationService notificationService;
     private final ApplicationEventPublisher eventPublisher;
+    private final ClientService clientService;
 
     public LeadServiceImpl(LeadRepository leadRepository,
                            LeadActivityRepository activityRepository,
@@ -109,7 +113,8 @@ public class LeadServiceImpl implements LeadService {
                            LeadMapper leadMapper,
                            AuditService auditService,
                            NotificationService notificationService,
-                           ApplicationEventPublisher eventPublisher) {
+                           ApplicationEventPublisher eventPublisher,
+                           ClientService clientService) {
         this.leadRepository = leadRepository;
         this.activityRepository = activityRepository;
         this.stageRepository = stageRepository;
@@ -124,6 +129,7 @@ public class LeadServiceImpl implements LeadService {
         this.auditService = auditService;
         this.notificationService = notificationService;
         this.eventPublisher = eventPublisher;
+        this.clientService = clientService;
     }
 
     // ------------------------------------------------------------------ reads
@@ -271,6 +277,38 @@ public class LeadServiceImpl implements LeadService {
                             + (target.getKind() == StageKind.LOST ? ". Reason: " + reason : ""));
         }
         return leadMapper.toResponse(saved);
+    }
+
+    @Override
+    public ClientResponse convertToClient(Long id) {
+        currentUserService.assertAnyRole(Role.OWNER);
+
+        Lead lead = findLead(id);
+        if (lead.getConvertedClientId() != null) {
+            throw new ConflictException("This lead is already a client");
+        }
+        Long managerId = lead.getOwnerUserId() == null ? null : userRepository.findById(lead.getOwnerUserId())
+                .filter(user -> user.getRole().isStaff()).map(User::getId).orElse(null);
+
+        // ClientService checks for a duplicate name and writes the client audit line
+        ClientResponse client = clientService.create(new ClientRequest(LeadFactory.cut(lead.getName(), 150), null,
+                LeadFactory.cut(lead.getName(), 120), lead.getPhone(), lead.getEmail(), null, null, null,
+                LeadFactory.cut(lead.getCity(), 80), null, null, null, managerId, null));
+
+        stageRepository.findAllByOrderBySortOrderAsc().stream()
+                .filter(stage -> stage.getKind() == StageKind.WON).findFirst()
+                .ifPresent(stage -> lead.setStageId(stage.getId()));
+        lead.setConvertedClientId(client.id());
+        lead.setLostReason(null);
+        lead.setNextFollowUpDate(null);
+        lead.setLastActivityAt(Instant.now());
+        lead.setScore(LeadScoreCalculator.compute(lead, kindOf(lead.getStageId())));
+        Lead saved = leadRepository.save(lead);
+
+        systemLine(saved, "Converted to client " + client.name());
+        auditService.record(AuditCategory.LEAD, saved.getClientId(), saved.getId(),
+                "Lead " + saved.getName() + " converted to a client");
+        return client;
     }
 
     @Override

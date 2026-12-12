@@ -14,6 +14,7 @@ import java.time.Instant;
 /**
  * Agency staff and client users. Password is stored as a BCrypt hash only.
  * Client users (CLIENT_ADMIN, CLIENT_VIEWER) have clientId set; agency staff use user_client_access.
+ * invite_* and reset_* columns already exist in V2__users_auth.sql. Only the SHA-256 hash of a link token is stored.
  */
 @Entity
 @Table(name = "users")
@@ -57,6 +58,18 @@ public class User extends BaseEntity {
     @Column(name = "password_changed_at")
     private Instant passwordChangedAt;
 
+    @Column(name = "invite_token_hash", length = 64)
+    private String inviteTokenHash;
+
+    @Column(name = "invite_expires_at")
+    private Instant inviteExpiresAt;
+
+    @Column(name = "reset_token_hash", length = 64)
+    private String resetTokenHash;
+
+    @Column(name = "reset_expires_at")
+    private Instant resetExpiresAt;
+
     public User() {
     }
 
@@ -95,4 +108,16 @@ public class User extends BaseEntity {
 
     public Instant getPasswordChangedAt() { return passwordChangedAt; }
     public void setPasswordChangedAt(Instant passwordChangedAt) { this.passwordChangedAt = passwordChangedAt; }
+
+    public String getInviteTokenHash() { return inviteTokenHash; }
+    public void setInviteTokenHash(String inviteTokenHash) { this.inviteTokenHash = inviteTokenHash; }
+
+    public Instant getInviteExpiresAt() { return inviteExpiresAt; }
+    public void setInviteExpiresAt(Instant inviteExpiresAt) { this.inviteExpiresAt = inviteExpiresAt; }
+
+    public String getResetTokenHash() { return resetTokenHash; }
+    public void setResetTokenHash(String resetTokenHash) { this.resetTokenHash = resetTokenHash; }
+
+    public Instant getResetExpiresAt() { return resetExpiresAt; }
+    public void setResetExpiresAt(Instant resetExpiresAt) { this.resetExpiresAt = resetExpiresAt; }
 }
