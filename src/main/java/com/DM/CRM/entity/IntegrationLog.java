@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.IntegrationLogStatus;
 import com.DM.CRM.enums.Platform;
 import jakarta.persistence.Column;
@@ -16,7 +16,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "integration_logs")
-public class IntegrationLog extends BaseEntity {
+public class IntegrationLog extends TenantEntity {
 
     @Column(name = "client_id")
     private Long clientId;

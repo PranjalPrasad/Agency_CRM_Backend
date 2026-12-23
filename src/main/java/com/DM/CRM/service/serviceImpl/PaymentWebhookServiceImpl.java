@@ -39,20 +39,31 @@ public class PaymentWebhookServiceImpl implements PaymentWebhookService {
 
     private final PaymentProvider paymentProvider;
     private final PaymentLinkRepository paymentLinkRepository;
+    private final com.DM.CRM.tenant.AgencyResolver paymentLinkResolver;
+    private final com.DM.CRM.service.AgencyService agencyService;
+    private final org.springframework.transaction.support.TransactionTemplate transactionTemplate;
     private final PaymentRecorder paymentRecorder;
     private final AuditService auditService;
 
     public PaymentWebhookServiceImpl(PaymentProvider paymentProvider,
                                      PaymentLinkRepository paymentLinkRepository,
                                      PaymentRecorder paymentRecorder,
-                                     AuditService auditService) {
+                                     AuditService auditService,
+                                     com.DM.CRM.tenant.AgencyResolver paymentLinkResolver,
+                                     com.DM.CRM.service.AgencyService agencyService,
+                                     org.springframework.transaction.support.TransactionTemplate transactionTemplate) {
         this.paymentProvider = paymentProvider;
         this.paymentLinkRepository = paymentLinkRepository;
+        this.paymentLinkResolver = paymentLinkResolver;
+        this.agencyService = agencyService;
+        this.transactionTemplate = transactionTemplate;
         this.paymentRecorder = paymentRecorder;
         this.auditService = auditService;
     }
 
+    /** Not one transaction: see MetaWebhookServiceImpl. Razorpay's payment id stays unique, so a repeat is harmless. */
     @Override
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public void receive(String rawBody, String signatureHeader) {
         if (!paymentProvider.verifyWebhookSignature(rawBody, signatureHeader)) {
             log.warn("Razorpay webhook rejected: signature does not match");
@@ -76,6 +87,17 @@ public class PaymentWebhookServiceImpl implements PaymentWebhookService {
             log.warn("Razorpay webhook ignored: link id or payment id is missing");
             return;
         }
+        Long agencyId = paymentLinkResolver.agencyIdByPaymentLinkExternalId(linkId);
+        if (agencyId == null) {
+            log.warn("Razorpay payment {} is for an unknown payment link {}", paymentId, linkId);
+            return;
+        }
+        // the agency is only known now, so the booking gets its own transaction inside that agency
+        agencyService.runAs(agencyId, () ->
+                transactionTemplate.executeWithoutResult(status -> book(linkId, paymentId, payment)));
+    }
+
+    private void book(String linkId, String paymentId, Map<?, ?> payment) {
         PaymentLink link = paymentLinkRepository.findByExternalId(linkId).orElse(null);
         if (link == null) {
             log.warn("Razorpay payment {} is for an unknown payment link {}", paymentId, linkId);

@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "client_plan_addons")
-public class ClientPlanAddon extends BaseEntity {
+public class ClientPlanAddon extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

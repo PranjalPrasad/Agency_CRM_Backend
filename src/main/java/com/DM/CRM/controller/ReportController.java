@@ -52,7 +52,7 @@ public class ReportController {
     }
 
     @GetMapping("/performance")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN','CLIENT_VIEWER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN','CLIENT_VIEWER')")
     public ApiResponse<ReportPerformanceResponse> performance(
             @RequestParam(required = false) Long clientId,
             @RequestParam(required = false) Long campaignId,
@@ -62,7 +62,7 @@ public class ReportController {
     }
 
     @GetMapping("/export")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN','CLIENT_VIEWER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN','CLIENT_VIEWER')")
     public ResponseEntity<byte[]> export(
             @RequestParam(defaultValue = "pdf") String format,
             @RequestParam(required = false) Long clientId,
@@ -80,7 +80,7 @@ public class ReportController {
     }
 
     @GetMapping("/exports")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN','CLIENT_VIEWER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN','CLIENT_VIEWER')")
     public ApiResponse<List<ExportJobResponse>> recentExports() {
         return ApiResponse.success(exportService.recent());
     }
@@ -88,20 +88,20 @@ public class ReportController {
     // ---------------------------------------------------------- scheduled reports
 
     @GetMapping("/schedules")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<List<ReportScheduleResponse>> schedules(@RequestParam(required = false) Long clientId) {
         return ApiResponse.success(scheduleService.list(clientId));
     }
 
     @PostMapping("/schedules")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ReportScheduleResponse> createSchedule(@Valid @RequestBody ReportScheduleRequest request) {
         return ApiResponse.success(scheduleService.create(request), "Report scheduled");
     }
 
     @DeleteMapping("/schedules/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<Void> deleteSchedule(@PathVariable Long id) {
         scheduleService.delete(id);
         return ApiResponse.success(null, "Scheduled report deleted");

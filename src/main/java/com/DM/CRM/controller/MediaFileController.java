@@ -1,5 +1,13 @@
 package com.DM.CRM.controller;
 
+import org.springframework.web.bind.annotation.RequestHeader;
+
+import org.springframework.web.bind.annotation.RequestPart;
+
+import com.DM.CRM.util.ImageHttp;
+
+import com.DM.CRM.dto.requestDto.MediaUploadRequest;
+
 import com.DM.CRM.dto.requestDto.MediaFileUpdateRequest;
 import com.DM.CRM.dto.requestDto.MediaMoveRequest;
 import com.DM.CRM.dto.responseDto.ApiResponse;
@@ -65,16 +73,17 @@ public class MediaFileController {
 
     @PostMapping(value = "/clients/{clientId}/media", consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<List<MediaFileResponse>> upload(@PathVariable Long clientId,
-                                                       @RequestParam("files") List<MultipartFile> files,
-                                                       @RequestParam(required = false) Long folderId,
-                                                       @RequestParam(required = false) String tags) {
+                                                       @RequestPart(value = "data", required = false) @Valid MediaUploadRequest data,
+                                                       @RequestPart("files") List<MultipartFile> files) {
+        Long folderId = data == null ? null : data.folderId();
+        String tags = data == null ? null : data.tags();
         return ApiResponse.success(mediaFileService.upload(clientId, folderId, tags, files), "Files uploaded");
     }
 
     @PatchMapping("/clients/{clientId}/media/move")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<List<MediaFileResponse>> move(@PathVariable Long clientId, @Valid @RequestBody MediaMoveRequest request) {
         return ApiResponse.success(mediaFileService.move(clientId, request), "Files moved");
     }
@@ -86,13 +95,13 @@ public class MediaFileController {
     }
 
     @PatchMapping("/media/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<MediaFileResponse> update(@PathVariable Long id, @Valid @RequestBody MediaFileUpdateRequest request) {
         return ApiResponse.success(mediaFileService.update(id, request), "File updated");
     }
 
     @DeleteMapping("/media/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         mediaFileService.delete(id);
         return ApiResponse.success(null, "File deleted");
@@ -109,6 +118,22 @@ public class MediaFileController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Resource> thumbnail(@PathVariable Long id) {
         return stream(mediaFileService.thumbnail(id));
+    }
+
+    /** The picture in full size. Sends an ETag; a repeat request with If-None-Match gets 304. */
+    @GetMapping("/media/{id}/image")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<byte[]> image(@PathVariable Long id,
+                                        @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch) {
+        return ImageHttp.respond(mediaFileService.image(id), ifNoneMatch);
+    }
+
+    /** 320 px thumbnail (the original when the picture is already small). */
+    @GetMapping("/media/{id}/thumb")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<byte[]> thumb(@PathVariable Long id,
+                                        @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch) {
+        return ImageHttp.respond(mediaFileService.thumb(id), ifNoneMatch);
     }
 
     private ResponseEntity<Resource> stream(MediaDownloadResponse file) {

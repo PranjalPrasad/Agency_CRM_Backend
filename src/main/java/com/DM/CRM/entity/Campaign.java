@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.CampaignStatus;
 import com.DM.CRM.enums.Platform;
 import jakarta.persistence.Column;
@@ -18,7 +18,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "campaigns")
-public class Campaign extends BaseEntity {
+public class Campaign extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

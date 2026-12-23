@@ -80,8 +80,8 @@ import java.util.Map;
 @Transactional
 public class LeadServiceImpl implements LeadService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
-    private static final Role[] CAN_ASSIGN = {Role.OWNER, Role.MANAGER};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
+    private static final Role[] CAN_ASSIGN = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final LocalDate FAR_PAST = LocalDate.of(2000, 1, 1);
 
     private final LeadRepository leadRepository;
@@ -277,38 +277,6 @@ public class LeadServiceImpl implements LeadService {
                             + (target.getKind() == StageKind.LOST ? ". Reason: " + reason : ""));
         }
         return leadMapper.toResponse(saved);
-    }
-
-    @Override
-    public ClientResponse convertToClient(Long id) {
-        currentUserService.assertAnyRole(Role.OWNER);
-
-        Lead lead = findLead(id);
-        if (lead.getConvertedClientId() != null) {
-            throw new ConflictException("This lead is already a client");
-        }
-        Long managerId = lead.getOwnerUserId() == null ? null : userRepository.findById(lead.getOwnerUserId())
-                .filter(user -> user.getRole().isStaff()).map(User::getId).orElse(null);
-
-        // ClientService checks for a duplicate name and writes the client audit line
-        ClientResponse client = clientService.create(new ClientRequest(LeadFactory.cut(lead.getName(), 150), null,
-                LeadFactory.cut(lead.getName(), 120), lead.getPhone(), lead.getEmail(), null, null, null,
-                LeadFactory.cut(lead.getCity(), 80), null, null, null, managerId, null));
-
-        stageRepository.findAllByOrderBySortOrderAsc().stream()
-                .filter(stage -> stage.getKind() == StageKind.WON).findFirst()
-                .ifPresent(stage -> lead.setStageId(stage.getId()));
-        lead.setConvertedClientId(client.id());
-        lead.setLostReason(null);
-        lead.setNextFollowUpDate(null);
-        lead.setLastActivityAt(Instant.now());
-        lead.setScore(LeadScoreCalculator.compute(lead, kindOf(lead.getStageId())));
-        Lead saved = leadRepository.save(lead);
-
-        systemLine(saved, "Converted to client " + client.name());
-        auditService.record(AuditCategory.LEAD, saved.getClientId(), saved.getId(),
-                "Lead " + saved.getName() + " converted to a client");
-        return client;
     }
 
     @Override

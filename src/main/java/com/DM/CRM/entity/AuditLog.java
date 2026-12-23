@@ -25,6 +25,11 @@ public class AuditLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** One audit chain per agency: Hibernate fills and filters this column. */
+    @org.hibernate.annotations.TenantId
+    @Column(name = "agency_id", nullable = false, updatable = false)
+    private Long agencyId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 30, updatable = false)
     private AuditCategory category;

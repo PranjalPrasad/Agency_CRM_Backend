@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.AddonBillingType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "addons")
-public class Addon extends BaseEntity {
+public class Addon extends TenantEntity {
 
     @Column(name = "name", nullable = false, length = 100)
     private String name;

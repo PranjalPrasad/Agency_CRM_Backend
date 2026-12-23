@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 /**
  * Lets a job call a service that checks "who is calling" (role and client access), so the job keeps every business rule
  * (golden rule, state machine, client scope) instead of copying it.
- * runAsSystem = a built-in Owner called "Kunash Automation" (user id 0, not in the users table, cannot log in).
+ * runAsSystem = a built-in Owner called "System Automation" (user id 0, not in the users table, cannot log in).
  * runAs = one real user, for example a Manager, so the numbers in a digest email are limited to that Manager's clients.
  * The identity lives only inside the call and the previous one is always put back.
  */
@@ -22,10 +22,10 @@ import java.util.function.Supplier;
 public class SystemRunner {
 
     public static final Long SYSTEM_USER_ID = 0L;
-    public static final String SYSTEM_NAME = "Kunash Automation";
+    public static final String SYSTEM_NAME = "System Automation";
 
     public <T> T runAsSystem(Supplier<T> work) {
-        return runAs(new AuthUser(SYSTEM_USER_ID, SYSTEM_NAME, Role.OWNER, null), work);
+        return runAs(new AuthUser(SYSTEM_USER_ID, SYSTEM_NAME, Role.AGENCY_ADMIN, null), work);
     }
 
     public <T> T runAs(AuthUser user, Supplier<T> work) {

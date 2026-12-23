@@ -29,7 +29,7 @@ public class AuditLogController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<PageResponse<AuditLogResponse>> list(
             @RequestParam(required = false) AuditCategory category,
             @RequestParam(required = false) Long userId,
@@ -43,7 +43,7 @@ public class AuditLogController {
     }
 
     @GetMapping("/verify")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<AuditVerifyResponse> verify() {
         return ApiResponse.success(auditLogService.verify());
     }

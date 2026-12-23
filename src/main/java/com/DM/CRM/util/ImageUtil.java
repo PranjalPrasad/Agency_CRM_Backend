@@ -19,8 +19,8 @@ public final class ImageUtil {
     /** Pictures with more pixels than this are refused, so one small file cannot use all server memory. */
     public static final long MAX_PIXELS = 40_000_000L;
 
-    private static final int THUMB_WIDTH = 480;
-    private static final int THUMB_HEIGHT = 360;
+    /** Longest side of a thumbnail. */
+    public static final int THUMB_SIZE = 320;
 
     private ImageUtil() {
     }
@@ -50,10 +50,24 @@ public final class ImageUtil {
         return ("jpg".equals(ext) || "jpeg".equals(ext)) ? "jpg" : "png";
     }
 
+    public static String thumbnailContentType(String ext) {
+        return "jpg".equals(thumbnailExtension(ext)) ? "image/jpeg" : "image/png";
+    }
+
+    /** Shrinks a big png or jpg so that its longest side is at most maxSide. Keeps the format. */
+    public static byte[] resizeToFit(byte[] bytes, String ext, int maxSide) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Thumbnails.of(new java.io.ByteArrayInputStream(bytes))
+                .size(maxSide, maxSide)
+                .outputFormat("jpg".equals(ext) || "jpeg".equals(ext) ? "jpg" : "png")
+                .toOutputStream(out);
+        return out.toByteArray();
+    }
+
     public static byte[] thumbnail(InputStream in, String ext) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Thumbnails.of(in)
-                .size(THUMB_WIDTH, THUMB_HEIGHT)
+                .size(THUMB_SIZE, THUMB_SIZE)
                 .outputFormat(thumbnailExtension(ext))
                 .toOutputStream(out);
         return out.toByteArray();

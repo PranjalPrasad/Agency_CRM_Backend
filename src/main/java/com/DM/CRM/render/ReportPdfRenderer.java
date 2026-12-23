@@ -1,6 +1,6 @@
 package com.DM.CRM.render;
 
-import com.DM.CRM.config.AgencyProperties;
+import com.DM.CRM.service.AgencyProfile;
 import com.DM.CRM.dto.responseDto.MetricsSummaryResponse;
 import com.DM.CRM.dto.responseDto.ReportCountResponse;
 import com.DM.CRM.dto.responseDto.ReportDayRowResponse;
@@ -39,9 +39,9 @@ public class ReportPdfRenderer {
     private static final Color LINE = new Color(200, 205, 212);
     private static final Color MUTED = new Color(95, 105, 120);
 
-    private final AgencyProperties agency;
+    private final AgencyProfile agency;
 
-    public ReportPdfRenderer(AgencyProperties agency) {
+    public ReportPdfRenderer(AgencyProfile agency) {
         this.agency = agency;
     }
 

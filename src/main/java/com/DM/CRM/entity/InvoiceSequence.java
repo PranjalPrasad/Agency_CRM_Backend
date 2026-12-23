@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.InvoiceDocType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "invoice_sequences")
-public class InvoiceSequence extends BaseEntity {
+public class InvoiceSequence extends TenantEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "doc_type", nullable = false, length = 10)

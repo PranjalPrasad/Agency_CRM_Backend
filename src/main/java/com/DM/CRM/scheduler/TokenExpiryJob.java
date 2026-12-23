@@ -22,9 +22,9 @@ public class TokenExpiryJob implements ScheduledJob {
         this.tokenExpiryService = tokenExpiryService;
     }
 
-    @Scheduled(cron = "0 30 6 * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 0 * * * *", zone = "UTC")
     public void scheduled() {
-        run(DateTimeUtil.today().toString());
+        executor.executeDaily(name(), 6, work());
     }
 
     @Override
@@ -34,6 +34,10 @@ public class TokenExpiryJob implements ScheduledJob {
 
     @Override
     public void run(String runKey) {
-        executor.execute(name(), runKey, () -> tokenExpiryService.checkTokens());
+        executor.executeForEachAgency(name(), runKey, work());
+    }
+
+    private JobWork work() {
+        return () -> tokenExpiryService.checkTokens();
     }
 }

@@ -1,5 +1,5 @@
 package com.DM.CRM.entity;
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.CommunicationDirection;
 import com.DM.CRM.enums.CommunicationType;
 import jakarta.persistence.Column;
@@ -16,7 +16,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "communications")
-public class Communication extends BaseEntity {
+public class Communication extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

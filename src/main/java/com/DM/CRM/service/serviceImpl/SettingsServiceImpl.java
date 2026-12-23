@@ -62,7 +62,7 @@ public class SettingsServiceImpl implements SettingsService {
     @Override
     @Transactional(readOnly = true)
     public SettingsResponse getAll() {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         List<SettingSectionResponse> sections = new ArrayList<>();
         for (SettingSection section : SettingSection.values()) {
             sections.add(new SettingSectionResponse(section.name().toLowerCase(), section.getLabel(),
@@ -73,7 +73,7 @@ public class SettingsServiceImpl implements SettingsService {
 
     @Override
     public SettingSectionResponse update(String sectionText, SettingsUpdateRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         SettingSection section = parseSection(sectionText);
 
         Map<String, String> before = settingsReader.section(section);

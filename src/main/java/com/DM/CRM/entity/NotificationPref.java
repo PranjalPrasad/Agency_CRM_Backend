@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.NotificationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "notification_prefs")
-public class NotificationPref extends BaseEntity {
+public class NotificationPref extends TenantEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false, length = 30)

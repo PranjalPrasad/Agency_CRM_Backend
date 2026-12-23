@@ -78,9 +78,9 @@ import java.util.Set;
 @Transactional
 public class CreativeServiceImpl implements CreativeService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER};
-    private static final Role[] CAN_DECIDE = {Role.OWNER, Role.MANAGER, Role.CLIENT_ADMIN};
-    private static final Role[] CAN_COMMENT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER};
+    private static final Role[] CAN_DECIDE = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_COMMENT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER, Role.CLIENT_ADMIN};
     private static final int MAX_CAROUSEL_SLIDES = 10;
 
     private final CreativeRepository creativeRepository;

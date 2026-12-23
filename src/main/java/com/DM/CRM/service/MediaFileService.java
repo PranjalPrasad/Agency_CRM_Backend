@@ -1,5 +1,7 @@
 package com.DM.CRM.service;
 
+import com.DM.CRM.dto.responseDto.StoredImage;
+
 import com.DM.CRM.dto.requestDto.MediaFileUpdateRequest;
 import com.DM.CRM.dto.requestDto.MediaMoveRequest;
 import com.DM.CRM.dto.responseDto.MediaDownloadResponse;
@@ -30,4 +32,13 @@ public interface MediaFileService {
     MediaDownloadResponse download(Long id, boolean inline);
 
     MediaDownloadResponse thumbnail(Long id);
+
+    /** The picture itself (original size) with an ETag. Same access check as download. */
+    StoredImage image(Long id);
+
+    /** The 320 px thumbnail, or the original when the picture is too small to need one. */
+    StoredImage thumb(Long id);
+
+    /** For a valid signed public link: no login. Only pictures and videos. The caller has already entered the agency. */
+    MediaDownloadResponse publicFile(Long id);
 }

@@ -1,5 +1,9 @@
 package com.DM.CRM.mapper;
 
+import com.DM.CRM.enums.MediaType;
+
+import com.DM.CRM.util.MediaFileUtil;
+
 import com.DM.CRM.dto.responseDto.MediaFileResponse;
 import com.DM.CRM.dto.responseDto.MediaFolderResponse;
 import com.DM.CRM.entity.MediaFile;
@@ -115,11 +119,19 @@ public class MediaMapper {
                 meta,
                 splitTags(file.getTags()),
                 base + "/download",
-                file.getThumbPath() == null ? null : base + "/thumbnail",
+                file.hasThumbnail() ? base + "/thumbnail" : null,
                 file.getCreatedBy(),
                 file.getCreatedBy() == null ? "System" : userNames(uploaderName),
                 file.getCreatedAt(),
-                file.getUpdatedAt());
+                file.getUpdatedAt(),
+                showsAsPicture(file) ? base + "/image" : null,
+                file.hasThumbnail() ? base + "/thumb" : null);
+    }
+
+    /** Database pictures and old disk pictures of a safe type (not SVG, which can carry scripts). */
+    private static boolean showsAsPicture(MediaFile file) {
+        return file.getMediaType() == MediaType.IMAGE
+                && (file.isImageInDb() || MediaFileUtil.canShowInline(MediaFileUtil.extensionOf(file.getName())));
     }
 
     private static String userNames(String name) {

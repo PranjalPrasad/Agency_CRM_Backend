@@ -37,8 +37,8 @@ import java.util.List;
 @Transactional
 public class PlanServiceImpl implements PlanService {
 
-    private static final Role[] CAN_READ = {Role.OWNER, Role.MANAGER, Role.ACCOUNTANT};
-    private static final Role[] CAN_EDIT = {Role.OWNER};
+    private static final Role[] CAN_READ = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.ACCOUNTANT};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN};
     private static final int MAX_FEATURE_TEXT = 1000;
 
     private final PlanRepository planRepository;

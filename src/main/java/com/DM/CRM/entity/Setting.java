@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.SettingSection;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "settings")
-public class Setting extends BaseEntity {
+public class Setting extends TenantEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "section", nullable = false, length = 30)

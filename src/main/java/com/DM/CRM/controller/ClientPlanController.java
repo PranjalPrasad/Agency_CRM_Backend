@@ -25,13 +25,13 @@ public class ClientPlanController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT')")
     public ApiResponse<ClientPlanOverviewResponse> get(@PathVariable Long clientId) {
         return ApiResponse.success(clientPlanService.get(clientId));
     }
 
     @PutMapping
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ClientPlanOverviewResponse> assign(@PathVariable Long clientId,
                                                           @Valid @RequestBody ClientPlanRequest request) {
         return ApiResponse.success(clientPlanService.assign(clientId, request), "Plan saved");

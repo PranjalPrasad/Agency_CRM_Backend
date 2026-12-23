@@ -34,4 +34,10 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
                         @Param("status") EntityStatus status,
                         @Param("managerUserId") Long managerUserId,
                         Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query("select new com.DM.CRM.dto.responseDto.OptionResponse(e.id, e.name) "
+            + "from Client e where e.status = com.DM.CRM.enums.EntityStatus.ACTIVE and (:all = true or e.id in :ids) "
+            + "and lower(e.name) like lower(concat('%', :q, '%')) order by e.name")
+    java.util.List<com.DM.CRM.dto.responseDto.OptionResponse> findOptions(@org.springframework.data.repository.query.Param("q") String q, @org.springframework.data.repository.query.Param("all") boolean all, @org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids,
+                                                                          org.springframework.data.domain.Pageable limit);
 }

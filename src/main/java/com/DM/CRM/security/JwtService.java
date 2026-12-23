@@ -27,6 +27,7 @@ public class JwtService {
     private static final String TYPE_MFA = "MFA";
     private static final String CLAIM_ROLE = "role";
     private static final String CLAIM_CLIENT_ID = "clientId";
+    private static final String CLAIM_AGENCY_ID = "agencyId";
     private static final String CLAIM_TYPE = "tokenType";
 
     private final SecurityProperties properties;
@@ -41,7 +42,7 @@ public class JwtService {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateAccessToken(Long userId, Role role, Long clientId) {
+    public String generateAccessToken(Long userId, Role role, Long clientId, Long agencyId) {
         Instant now = Instant.now();
         var builder = Jwts.builder()
                 .id(UUID.randomUUID().toString())
@@ -54,16 +55,20 @@ public class JwtService {
         if (clientId != null) {
             builder.claim(CLAIM_CLIENT_ID, clientId);
         }
+        if (agencyId != null) {
+            builder.claim(CLAIM_AGENCY_ID, agencyId);
+        }
         return builder.signWith(key).compact();
     }
 
-    public String generateMfaToken(Long userId) {
+    public String generateMfaToken(Long userId, Long agencyId) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .id(UUID.randomUUID().toString())
                 .issuer(properties.issuer())
                 .subject(String.valueOf(userId))
                 .claim(CLAIM_TYPE, TYPE_MFA)
+                .claim(CLAIM_AGENCY_ID, agencyId)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(Duration.ofMinutes(properties.mfaTokenMinutes()))))
                 .signWith(key)
@@ -107,7 +112,12 @@ public class JwtService {
             if (clientClaim instanceof Number number) {
                 clientId = number.longValue();
             }
-            return new JwtPayload(userId, role, clientId, type);
+            Long agencyId = null;
+            Object agencyClaim = claims.get(CLAIM_AGENCY_ID);
+            if (agencyClaim instanceof Number number) {
+                agencyId = number.longValue();
+            }
+            return new JwtPayload(userId, role, clientId, type, agencyId);
         } catch (JwtException | IllegalArgumentException e) {
             throw new UnauthorizedException("Invalid or expired token");
         }

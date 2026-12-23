@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ApprovalAction;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "approvals")
-public class ApprovalRecord extends BaseEntity {
+public class ApprovalRecord extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

@@ -62,6 +62,7 @@ public class UserServiceImpl implements UserService {
     private final AuditService auditService;
     private final ClientRepository clientRepository;
     private final AccountEmailService accountEmailService;
+    private final com.DM.CRM.tenant.AgencyResolver agencyResolver;
 
     public UserServiceImpl(UserRepository userRepository,
                            UserClientAccessRepository accessRepository,
@@ -71,7 +72,8 @@ public class UserServiceImpl implements UserService {
                            UserMapper userMapper,
                            AuditService auditService,
                            ClientRepository clientRepository,
-                           AccountEmailService accountEmailService) {
+                           AccountEmailService accountEmailService,
+                           com.DM.CRM.tenant.AgencyResolver agencyResolver) {
         this.userRepository = userRepository;
         this.accessRepository = accessRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -81,12 +83,13 @@ public class UserServiceImpl implements UserService {
         this.auditService = auditService;
         this.clientRepository = clientRepository;
         this.accountEmailService = accountEmailService;
+        this.agencyResolver = agencyResolver;
     }
 
     @Override
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> list(String q, Role role, EntityStatus status, int page, int size) {
-        currentUserService.assertAnyRole(Role.OWNER, Role.MANAGER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN, Role.EXECUTIVE);
 
         Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100), Sort.by("fullName").ascending());
         String search = (q == null || q.isBlank()) ? null : q.trim();
@@ -97,17 +100,17 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserResponse get(Long id) {
-        currentUserService.assertAnyRole(Role.OWNER, Role.MANAGER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN, Role.EXECUTIVE);
 
         return userMapper.toResponse(findUser(id));
     }
 
     @Override
     public UserResponse create(UserRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         String email = normalizeEmail(request.email());
-        if (userRepository.existsByEmailIgnoreCase(email)) {
+        if (agencyResolver.emailExists(email)) { // an email belongs to one agency only, so check all agencies
             throw new ConflictException("A user with this email already exists");
         }
         boolean invite = request.password() == null || request.password().isBlank();
@@ -154,13 +157,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse update(Long id, UserRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         User user = findUser(id);
         Role newRole = request.role();
-        if (user.getRole() == Role.OWNER && newRole != Role.OWNER
+        if (user.getRole() == Role.AGENCY_ADMIN && newRole != Role.AGENCY_ADMIN
                 && user.getStatus() == EntityStatus.ACTIVE
-                && userRepository.countByRoleAndStatus(Role.OWNER, EntityStatus.ACTIVE) < 2) {
+                && userRepository.countByRoleAndStatus(Role.AGENCY_ADMIN, EntityStatus.ACTIVE) < 2) {
             throw new ValidationException("Keep at least one active agency owner");
         }
         if (newRole.isClientRole() && request.clientId() == null) {
@@ -180,7 +183,7 @@ public class UserServiceImpl implements UserService {
         } else {
             user.setClientId(null);
         }
-        if (newRole == Role.OWNER) {
+        if (newRole == Role.AGENCY_ADMIN) {
             accessRepository.deleteAll(accessRepository.findByUserId(user.getId()));
         }
         User saved = userRepository.save(user);
@@ -192,10 +195,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserClientAccessResponse assignClients(Long id, UserClientAccessRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         User user = findUser(id);
-        if (user.getRole() == Role.OWNER || user.getRole().isClientRole()) {
+        if (user.getRole() == Role.AGENCY_ADMIN || user.getRole().isClientRole()) {
             throw new ValidationException("Client assignment is only for Manager, Ads manager, Designer and Accountant");
         }
         for (Long clientId : request.clientIds()) {
@@ -232,7 +235,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse changeStatus(Long id, UserStatusRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         User user = findUser(id);
         EntityStatus target = request.status();
@@ -245,9 +248,9 @@ public class UserServiceImpl implements UserService {
         if (target == EntityStatus.ACTIVE && user.getStatus() == EntityStatus.INVITED) {
             throw new ValidationException("An invited user becomes active after setting a password from the invite link");
         }
-        if (target == EntityStatus.DISABLED && user.getRole() == Role.OWNER
+        if (target == EntityStatus.DISABLED && user.getRole() == Role.AGENCY_ADMIN
                 && user.getStatus() == EntityStatus.ACTIVE
-                && userRepository.countByRoleAndStatus(Role.OWNER, EntityStatus.ACTIVE) < 2) {
+                && userRepository.countByRoleAndStatus(Role.AGENCY_ADMIN, EntityStatus.ACTIVE) < 2) {
             throw new ValidationException("Keep at least one active agency owner");
         }
 
@@ -271,7 +274,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public InviteResponse invite(Long id) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         User user = findUser(id);
         if (user.getStatus() != EntityStatus.INVITED) {

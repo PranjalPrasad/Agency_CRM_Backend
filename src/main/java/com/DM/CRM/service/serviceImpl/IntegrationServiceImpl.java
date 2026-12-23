@@ -52,8 +52,8 @@ import java.util.List;
 @Transactional
 public class IntegrationServiceImpl implements IntegrationService {
 
-    private static final Role[] ADMIN = {Role.OWNER, Role.MANAGER};
-    private static final Role[] CONNECT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] ADMIN = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
+    private static final Role[] CONNECT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
 
     /** key, screen name, property name, default (offline) value */
     private static final String[][] SERVICES = {

@@ -1,23 +1,28 @@
 package com.DM.CRM.util;
 
+import com.DM.CRM.tenant.TenantContext;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 /**
- * Date helpers. The frontend hard-coded today's date; the backend always uses the real date
- * in the agency time zone (Asia/Kolkata).
+ * Date helpers. "Today" is the real date in the time zone of the agency of the current request or job
+ * (TenantContext). Outside any agency (for example the platform backup job) it is the UTC date.
  */
 public final class DateTimeUtil {
-
-    public static final ZoneId AGENCY_ZONE = ZoneId.of("Asia/Kolkata");
 
     private DateTimeUtil() {
     }
 
+    /** Time zone of the current agency. */
+    public static ZoneId zone() {
+        return TenantContext.zone();
+    }
+
     public static LocalDate today() {
-        return LocalDate.now(AGENCY_ZONE);
+        return LocalDate.now(zone());
     }
 
     public static Instant now() {
@@ -25,11 +30,11 @@ public final class DateTimeUtil {
     }
 
     public static LocalDate toLocalDate(Instant instant) {
-        return instant == null ? null : instant.atZone(AGENCY_ZONE).toLocalDate();
+        return instant == null ? null : instant.atZone(zone()).toLocalDate();
     }
 
     public static Instant startOfDay(LocalDate date) {
-        return date.atStartOfDay(AGENCY_ZONE).toInstant();
+        return date.atStartOfDay(zone()).toInstant();
     }
 
     /** Days from 'from' to 'to'. Negative when 'to' is before 'from'. */

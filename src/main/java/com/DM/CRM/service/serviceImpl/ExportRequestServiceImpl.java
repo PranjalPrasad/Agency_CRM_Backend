@@ -92,7 +92,7 @@ public class ExportRequestServiceImpl implements ExportRequestService {
 
     @Override
     public ExportRequestResponse create(ExportRequestCreateRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         Long clientId = request == null ? null : request.clientId();
         Client client = null;
         if (clientId != null) {
@@ -140,14 +140,14 @@ public class ExportRequestServiceImpl implements ExportRequestService {
     @Override
     @Transactional(readOnly = true)
     public List<ExportRequestResponse> list() {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         return settingsMapper.toExportResponses(exportRequestRepository.findByCreatedByOrderByIdDesc(
                 currentUserService.getUserId(), PageRequest.of(0, LIST_SIZE)));
     }
 
     @Override
     public ExportDownloadResponse download(Long id) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         ExportRequest export = exportRequestRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Export not found"));
         if (!currentUserService.getUserId().equals(export.getCreatedBy())) {
@@ -197,13 +197,13 @@ public class ExportRequestServiceImpl implements ExportRequestService {
             String link = publicUrl + "/settings.html?export=" + export.getId();
             String body = "<p>Your data export is ready.</p><p><a href=\"" + link + "\">Open Settings to download it</a></p>"
                     + "<p>You need to sign in. The file is deleted after " + KEEP_DAYS + " days.</p>";
-            emailProvider.send(new EmailMessage(email, "Your Kunash CRM data export is ready", body));
+            emailProvider.send(new EmailMessage(email, "Your data export is ready", body));
         } catch (RuntimeException ex) {
             LOG.warn("Export {} is ready but the email could not be sent", export.getId(), ex);
         }
     }
 
-    /** Example: Kunash-data-Sharma-Garments-2026-12-12.zip. Only letters, digits and dashes are kept. */
+    /** Example: Data-export-Sharma-Garments-2026-12-12.zip. Only letters, digits and dashes are kept. */
     private String fileName(String scope) {
         String clean = scope.replaceAll("[^A-Za-z0-9]+", "-").replaceAll("^-+|-+$", "");
         if (clean.isEmpty()) {
@@ -212,6 +212,6 @@ public class ExportRequestServiceImpl implements ExportRequestService {
         if (clean.length() > 60) {
             clean = clean.substring(0, 60);
         }
-        return "Kunash-data-" + clean + "-" + DateTimeUtil.today() + ".zip";
+        return "Data-export-" + clean + "-" + DateTimeUtil.today() + ".zip";
     }
 }

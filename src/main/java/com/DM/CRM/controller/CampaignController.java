@@ -67,7 +67,7 @@ public class CampaignController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> create(@Valid @RequestBody CampaignRequest request) {
         return ApiResponse.success(campaignService.create(request), "Campaign created");
     }
@@ -79,13 +79,13 @@ public class CampaignController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> update(@PathVariable Long id, @Valid @RequestBody CampaignUpdateRequest request) {
         return ApiResponse.success(campaignService.update(id, request), "Campaign updated");
     }
 
     @PutMapping("/{id}/creatives")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignDetailResponse> setCreatives(@PathVariable Long id,
                                                             @Valid @RequestBody CampaignCreativesRequest request) {
         return ApiResponse.success(campaignService.setCreatives(id, request), "Creatives updated");
@@ -94,27 +94,27 @@ public class CampaignController {
     // ---------------------------------------------------------- approval and schedule
 
     @PostMapping("/{id}/submit-approval")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> submitForApproval(@PathVariable Long id) {
         return ApiResponse.success(campaignService.submitForApproval(id), "Sent for approval");
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<CampaignResponse> approve(@PathVariable Long id,
                                                  @Valid @RequestBody(required = false) CampaignDecisionRequest request) {
         return ApiResponse.success(campaignService.approve(id, request), "Campaign approved");
     }
 
     @PostMapping("/{id}/request-changes")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<CampaignResponse> requestChanges(@PathVariable Long id,
                                                         @Valid @RequestBody CampaignDecisionRequest request) {
         return ApiResponse.success(campaignService.requestChanges(id, request), "Changes requested");
     }
 
     @PostMapping("/{id}/schedule")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> schedule(@PathVariable Long id) {
         return ApiResponse.success(campaignService.schedule(id), "Campaign scheduled");
     }
@@ -122,25 +122,25 @@ public class CampaignController {
     // ---------------------------------------------------------- going live
 
     @PostMapping("/{id}/publish")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> publish(@PathVariable Long id) {
         return ApiResponse.success(publishService.publish(id), "Campaign is live");
     }
 
     @PostMapping("/{id}/pause")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> pause(@PathVariable Long id) {
         return ApiResponse.success(publishService.pause(id), "Campaign paused");
     }
 
     @PostMapping("/{id}/resume")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> resume(@PathVariable Long id) {
         return ApiResponse.success(publishService.resume(id), "Campaign resumed");
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignResponse> complete(@PathVariable Long id) {
         return ApiResponse.success(publishService.complete(id), "Campaign completed");
     }
@@ -159,7 +159,7 @@ public class CampaignController {
 
     @PostMapping("/{id}/metrics")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CampaignMetricResponse> saveMetric(@PathVariable Long id,
                                                           @Valid @RequestBody CampaignMetricRequest request) {
         return ApiResponse.success(metricService.save(id, request), "Numbers saved");

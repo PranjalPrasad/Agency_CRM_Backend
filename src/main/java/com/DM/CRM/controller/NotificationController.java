@@ -56,7 +56,7 @@ public class NotificationController {
     }
 
     @PostMapping("/test")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<NotificationCountResponse> sendTest() {
         return ApiResponse.success(notificationService.sendTest(), "Test notification sent");
     }

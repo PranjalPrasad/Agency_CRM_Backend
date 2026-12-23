@@ -54,7 +54,7 @@ public class InvoiceController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT','CLIENT_ADMIN')")
     public ApiResponse<PageResponse<InvoiceResponse>> list(@RequestParam(required = false) Long clientId,
                                                            @RequestParam(required = false) InvoiceDocType docType,
                                                            @RequestParam(required = false) InvoiceStatus status,
@@ -67,64 +67,64 @@ public class InvoiceController {
     }
 
     @GetMapping("/stats")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT')")
     public ApiResponse<InvoiceStatsResponse> stats(@RequestParam(required = false) Long clientId) {
         return ApiResponse.success(invoiceService.stats(clientId));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> create(@Valid @RequestBody InvoiceRequest request) {
         return ApiResponse.success(invoiceService.create(request), "Invoice created");
     }
 
     @PostMapping("/generate")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> generate(@Valid @RequestBody InvoiceGenerateRequest request) {
         return ApiResponse.success(invoiceService.generate(request), "Invoice created from the client plan");
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT','CLIENT_ADMIN')")
     public ApiResponse<InvoiceDetailResponse> get(@PathVariable Long id) {
         return ApiResponse.success(invoiceService.get(id));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> update(@PathVariable Long id, @Valid @RequestBody InvoiceUpdateRequest request) {
         return ApiResponse.success(invoiceService.update(id, request), "Invoice saved");
     }
 
     @PostMapping("/{id}/send")
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> send(@PathVariable Long id) {
         return ApiResponse.success(invoiceService.send(id), "Sent to the client");
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> cancel(@PathVariable Long id, @Valid @RequestBody InvoiceCancelRequest request) {
         return ApiResponse.success(invoiceService.cancel(id, request), "Cancelled");
     }
 
     @PostMapping("/{id}/payments")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> recordPayment(@PathVariable Long id, @Valid @RequestBody PaymentRequest request) {
         return ApiResponse.success(paymentService.recordPayment(id, request), "Payment recorded");
     }
 
     @PostMapping("/{id}/payment-link")
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<PaymentLinkResponse> paymentLink(@PathVariable Long id) {
         return ApiResponse.success(paymentService.createLink(id), "Payment link ready");
     }
 
     @GetMapping("/{id}/pdf")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT','CLIENT_ADMIN')")
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
         InvoicePdfResponse file = invoiceService.pdf(id);
         ContentDisposition disposition = ContentDisposition.attachment()

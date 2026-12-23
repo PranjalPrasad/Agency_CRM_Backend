@@ -74,8 +74,8 @@ import java.util.Set;
 @Transactional
 public class CampaignServiceImpl implements CampaignService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
-    private static final Role[] CAN_DECIDE = {Role.OWNER, Role.MANAGER, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
+    private static final Role[] CAN_DECIDE = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN};
     private static final LocalDate FAR_PAST = LocalDate.of(2000, 1, 1);
     private static final LocalDate FAR_FUTURE = LocalDate.of(2100, 12, 31);
 
@@ -514,7 +514,7 @@ public class CampaignServiceImpl implements CampaignService {
         if (user.getStatus() != EntityStatus.ACTIVE || !user.getRole().isStaff()) {
             throw new ValidationException("The campaign owner must be an active agency team member");
         }
-        if (user.getRole() != Role.OWNER) {
+        if (user.getRole() != Role.AGENCY_ADMIN) {
             Client client = clientRepository.findById(clientId).orElseThrow(() -> new NotFoundException("Client not found"));
             boolean works = userClientAccessRepository.existsByUserIdAndClientId(userId, clientId)
                     || userId.equals(client.getManagerUserId());

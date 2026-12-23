@@ -44,8 +44,8 @@ import java.util.Map;
 @Transactional
 public class ClientPlanServiceImpl implements ClientPlanService {
 
-    private static final Role[] CAN_READ = {Role.OWNER, Role.MANAGER, Role.ACCOUNTANT};
-    private static final Role[] CAN_ASSIGN = {Role.OWNER, Role.MANAGER};
+    private static final Role[] CAN_READ = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.ACCOUNTANT};
+    private static final Role[] CAN_ASSIGN = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
 
     private final ClientPlanRepository clientPlanRepository;
     private final ClientPlanAddonRepository clientPlanAddonRepository;

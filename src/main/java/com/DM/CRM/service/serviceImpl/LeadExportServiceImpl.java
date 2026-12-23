@@ -35,7 +35,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class LeadExportServiceImpl implements LeadExportService {
 
-    private static final Role[] CAN_EXPORT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] CAN_EXPORT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final int MAX_ROWS = 10000;
     private static final String HEADER = "Name,Phone,Email,City,Client,Campaign,Stage,Owner,Source,Score,"
             + "Next follow-up,Received at,Notes";

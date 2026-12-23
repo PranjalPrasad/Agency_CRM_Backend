@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.InvoiceItemKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "invoice_items")
-public class InvoiceItem extends BaseEntity {
+public class InvoiceItem extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

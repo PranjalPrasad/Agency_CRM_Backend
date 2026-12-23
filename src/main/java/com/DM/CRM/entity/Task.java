@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.TaskPriority;
 import com.DM.CRM.enums.TaskRelatedType;
 import com.DM.CRM.enums.TaskSource;
@@ -19,7 +19,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "tasks")
-public class Task extends BaseEntity {
+public class Task extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

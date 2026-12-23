@@ -62,7 +62,7 @@ import java.util.Set;
 @Transactional
 public class TaskServiceImpl implements TaskService {
 
-    private static final Role[] STAFF = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER, Role.ACCOUNTANT};
+    private static final Role[] STAFF = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER, Role.ACCOUNTANT};
 
     private final TaskRepository taskRepository;
     private final TaskLogRepository logRepository;
@@ -347,7 +347,7 @@ public class TaskServiceImpl implements TaskService {
         if (user.getStatus() != EntityStatus.ACTIVE || !user.getRole().isStaff()) {
             throw new ValidationException("The assignee must be an active agency team member");
         }
-        if (user.getRole() != Role.OWNER) {
+        if (user.getRole() != Role.AGENCY_ADMIN) {
             Client client = clientRepository.findById(clientId).orElseThrow(() -> new NotFoundException("Client not found"));
             boolean works = userClientAccessRepository.existsByUserIdAndClientId(userId, clientId)
                     || userId.equals(client.getManagerUserId());

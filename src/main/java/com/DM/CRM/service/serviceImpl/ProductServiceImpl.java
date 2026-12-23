@@ -48,8 +48,8 @@ import java.util.List;
 @Transactional
 public class ProductServiceImpl implements ProductService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.CLIENT_ADMIN};
-    private static final Role[] CAN_CHANGE_PRICE = {Role.OWNER, Role.MANAGER, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_CHANGE_PRICE = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN};
 
     private final ProductRepository productRepository;
     private final ProductPriceHistoryRepository historyRepository;

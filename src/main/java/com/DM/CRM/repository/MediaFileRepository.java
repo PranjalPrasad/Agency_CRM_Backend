@@ -21,6 +21,11 @@ public interface MediaFileRepository extends JpaRepository<MediaFile, Long> {
     /** Always filtered by clientId. Never load client files with findById alone, then skip the access check. */
     List<MediaFile> findByClientIdAndIdIn(Long clientId, Collection<Long> ids);
 
+    /** Disk pictures that the one-time job still has to copy into the database. Ordered by id so it can resume. */
+    @Query("select m.id from MediaFile m where m.id > :afterId and m.imageInDb = false and m.mediaType = com.DM.CRM.enums.MediaType.IMAGE "
+            + "and m.storedPath is not null and m.contentType in ('image/png', 'image/jpeg', 'image/gif', 'image/webp') order by m.id")
+    List<Long> findDiskImageIds(@Param("afterId") Long afterId, Pageable pageable);
+
     @Query("select coalesce(sum(m.sizeBytes), 0) from MediaFile m where m.clientId = :clientId")
     long sumSizeByClientId(@Param("clientId") Long clientId);
 

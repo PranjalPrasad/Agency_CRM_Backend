@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/tasks")
-@PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','ACCOUNTANT')")
+@PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','ACCOUNTANT')")
 public class TaskController {
 
     private final TaskService taskService;

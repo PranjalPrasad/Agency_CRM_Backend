@@ -1,5 +1,5 @@
 package com.DM.CRM.entity;
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "product_price_history")
-public class ProductPriceHistory extends BaseEntity {
+public class ProductPriceHistory extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

@@ -29,7 +29,7 @@ class ClientAccessServiceTest {
 
     @Test
     void ownerCanOpenEveryClient() {
-        when(currentUserService.getRole()).thenReturn(Role.OWNER);
+        when(currentUserService.getRole()).thenReturn(Role.AGENCY_ADMIN);
 
         assertThat(clientAccessService.canAccess(1L)).isTrue();
         assertThat(clientAccessService.canAccess(999L)).isTrue();
@@ -38,7 +38,7 @@ class ClientAccessServiceTest {
 
     @Test
     void staffCanOpenOnlyAssignedClients() {
-        when(currentUserService.getRole()).thenReturn(Role.MANAGER);
+        when(currentUserService.getRole()).thenReturn(Role.EXECUTIVE);
         when(currentUserService.getAssignedClientIds()).thenReturn(Set.of(1L, 2L));
 
         assertThat(clientAccessService.canAccess(1L)).isTrue();

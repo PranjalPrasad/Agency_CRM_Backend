@@ -30,7 +30,7 @@ public class InvoiceNumberServiceImpl implements InvoiceNumberService {
     @Override
     public String next(InvoiceDocType docType, LocalDate issueDate) {
         String fyLabel = financialYear(issueDate);
-        sequenceRepository.createIfMissing(docType.name(), fyLabel);
+        sequenceRepository.createIfMissing(com.DM.CRM.tenant.TenantContext.requireAgencyId(), docType.name(), fyLabel);
         InvoiceSequence sequence = sequenceRepository.findByDocTypeAndFyLabel(docType, fyLabel)
                 .orElseThrow(() -> new IllegalStateException("Invoice sequence row is missing"));
         long number = sequence.getLastNumber() + 1;

@@ -22,9 +22,9 @@ public class InvoiceReminderJob implements ScheduledJob {
         this.reminderService = reminderService;
     }
 
-    @Scheduled(cron = "0 0 9 * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 0 * * * *", zone = "UTC")
     public void scheduled() {
-        run(DateTimeUtil.today().toString());
+        executor.executeDaily(name(), 9, work());
     }
 
     @Override
@@ -34,6 +34,10 @@ public class InvoiceReminderJob implements ScheduledJob {
 
     @Override
     public void run(String runKey) {
-        executor.execute(name(), runKey, () -> reminderService.sendInvoiceReminders());
+        executor.executeForEachAgency(name(), runKey, work());
+    }
+
+    private JobWork work() {
+        return () -> reminderService.sendInvoiceReminders();
     }
 }

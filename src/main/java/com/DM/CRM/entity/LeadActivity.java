@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ActivityOutcome;
 import com.DM.CRM.enums.ActivityType;
 import jakarta.persistence.Column;
@@ -15,7 +15,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "lead_activities")
-public class LeadActivity extends BaseEntity {
+public class LeadActivity extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

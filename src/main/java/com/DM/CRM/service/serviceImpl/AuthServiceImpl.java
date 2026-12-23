@@ -1,5 +1,9 @@
 package com.DM.CRM.service.serviceImpl;
 
+import com.DM.CRM.entity.Agency;
+import com.DM.CRM.repository.AgencyRepository;
+import com.DM.CRM.repository.AgencyLogoRepository;
+import java.util.Map;
 import com.DM.CRM.config.SecurityProperties;
 import com.DM.CRM.dto.requestDto.*;
 import com.DM.CRM.dto.responseDto.LoginResponse;
@@ -73,6 +77,9 @@ public class AuthServiceImpl implements AuthService {
     private final AuditService auditService;
     private final AccountEmailService accountEmailService;
 
+    private final AgencyRepository agencyRepository;
+    private final AgencyLogoRepository agencyLogoRepository;
+
     private final SecureRandom secureRandom = new SecureRandom();
     /** Compared against when the email is unknown, so unknown and known emails take the same time. */
     private final String dummyHash;
@@ -89,7 +96,11 @@ public class AuthServiceImpl implements AuthService {
                            UserMapper userMapper,
                            SecurityProperties properties,
                            AuditService auditService,
-                           AccountEmailService accountEmailService) {
+                           AccountEmailService accountEmailService,
+                           AgencyRepository agencyRepository,
+                           AgencyLogoRepository agencyLogoRepository) {
+        this.agencyRepository = agencyRepository;
+        this.agencyLogoRepository = agencyLogoRepository;
         this.userRepository = userRepository;
         this.mfaSecretRepository = mfaSecretRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -145,7 +156,7 @@ public class AuthServiceImpl implements AuthService {
         if (user.isMfaEnabled()) {
             userRepository.save(user);
             recordAttempt(email, user.getId(), false, "MFA_PENDING", ipAddress, userAgent);
-            return new LoginResponse(true, jwtService.generateMfaToken(user.getId()), null, null, null, 0, null);
+            return new LoginResponse(true, jwtService.generateMfaToken(user.getId(), user.getAgencyId()), null, null, 0, null, null, null);
         }
         return completeLogin(user, ipAddress, userAgent);
     }
@@ -344,8 +355,15 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
         RefreshTokenResponse tokens = issueTokens(user, null, ipAddress, userAgent);
         recordAttempt(user.getEmail(), user.getId(), true, null, ipAddress, userAgent);
-        return new LoginResponse(false, null, tokens.accessToken(), tokens.refreshToken(), tokens.tokenType(),
-                tokens.expiresInSeconds(), userMapper.toResponse(user));
+        Agency agency = agencyRepository.findById(user.getAgencyId())
+                .orElseThrow(() -> new UnauthorizedException(BAD_TOKEN));
+        String logoPath = agencyLogoRepository.count() > 0 ? "/api/agency/logo" : null;
+        return new LoginResponse(false, null, tokens.accessToken(), tokens.refreshToken(), tokens.expiresInSeconds(),
+                new LoginResponse.LoginUser(user.getId(), user.getFullName(), user.getEmail(), user.getRole(),
+                        user.getClientId()),
+                new LoginResponse.LoginAgency(agency.getId(), agency.getName(), String.valueOf(agency.getStatus()),
+                        agency.getDefaultCurrency(), agency.getTimezone(), agency.getCountry(), logoPath),
+                Map.of());
     }
 
     /** absoluteExpiry is null for a fresh login; a refresh passes the old token's hard limit. */
@@ -371,7 +389,7 @@ public class AuthServiceImpl implements AuthService {
         row.setUserAgent(abbreviate(userAgent, 255));
         refreshTokenRepository.save(row);
 
-        String accessToken = jwtService.generateAccessToken(user.getId(), user.getRole(), user.getClientId());
+        String accessToken = jwtService.generateAccessToken(user.getId(), user.getRole(), user.getClientId(), user.getAgencyId());
         return new RefreshTokenResponse(accessToken, rawToken, "Bearer", jwtService.getAccessTokenSeconds());
     }
 

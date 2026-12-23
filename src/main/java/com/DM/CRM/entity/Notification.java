@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.NotificationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "notifications")
-public class Notification extends BaseEntity {
+public class Notification extends TenantEntity {
 
     @Column(name = "user_id", nullable = false)
     private Long userId;

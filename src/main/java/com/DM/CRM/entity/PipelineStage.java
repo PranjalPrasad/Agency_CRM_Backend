@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.StageKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "pipeline_stages")
-public class PipelineStage extends BaseEntity {
+public class PipelineStage extends TenantEntity {
 
     @Column(name = "name", nullable = false, length = 60)
     private String name;

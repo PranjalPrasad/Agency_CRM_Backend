@@ -1,4 +1,5 @@
 package com.DM.CRM.controller;
+import com.DM.CRM.util.PageRequestFactory;
 import com.DM.CRM.dto.requestDto.PriceChangeRequest;
 import com.DM.CRM.dto.requestDto.ProductRequest;
 import com.DM.CRM.dto.requestDto.ProductStatusRequest;
@@ -54,7 +55,7 @@ public class ProductController {
 
     @PostMapping("/clients/{clientId}/products")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<ProductResponse> create(@PathVariable Long clientId, @Valid @RequestBody ProductRequest request) {
         return ApiResponse.success(productService.create(clientId, request), "Product created");
     }
@@ -66,32 +67,34 @@ public class ProductController {
     }
 
     @PutMapping("/products/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<ProductResponse> update(@PathVariable Long id, @Valid @RequestBody ProductUpdateRequest request) {
         return ApiResponse.success(productService.update(id, request), "Product updated");
     }
 
     @PutMapping("/products/{id}/price")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<ProductResponse> changePrice(@PathVariable Long id, @Valid @RequestBody PriceChangeRequest request) {
         return ApiResponse.success(productService.changePrice(id, request), "Price changed");
     }
 
     @PatchMapping("/products/{id}/status")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<ProductResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody ProductStatusRequest request) {
         return ApiResponse.success(productService.changeStatus(id, request), "Product status changed");
     }
 
     @PatchMapping("/products/{id}/archive")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<ProductResponse> archive(@PathVariable Long id) {
         return ApiResponse.success(productService.archive(id), "Product archived");
     }
 
     @GetMapping("/products/{id}/price-history")
     @PreAuthorize("isAuthenticated()")
-    public ApiResponse<List<ProductPriceHistoryResponse>> priceHistory(@PathVariable Long id) {
-        return ApiResponse.success(productService.priceHistory(id));
+    public ApiResponse<PageResponse<ProductPriceHistoryResponse>> priceHistory(@PathVariable Long id,
+                                                                               @RequestParam(defaultValue = "0") int page,
+                                                                               @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(PageRequestFactory.slice(productService.priceHistory(id), page, size));
     }
 }

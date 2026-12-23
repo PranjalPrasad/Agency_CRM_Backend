@@ -28,7 +28,7 @@ public class UserMapper {
         List<Long> clientIds;
         if (user.getRole().isClientRole()) {
             clientIds = user.getClientId() == null ? List.of() : List.of(user.getClientId());
-        } else if (user.getRole() == Role.OWNER) {
+        } else if (user.getRole() == Role.AGENCY_ADMIN) {
             clientIds = List.of();
         } else {
             clientIds = accessRepository.findClientIdsByUserId(user.getId());
@@ -42,7 +42,7 @@ public class UserMapper {
             return List.of();
         }
         List<Long> staffIds = users.stream()
-                .filter(u -> u.getRole().isStaff() && u.getRole() != Role.OWNER)
+                .filter(u -> u.getRole().isStaff() && u.getRole() != Role.AGENCY_ADMIN)
                 .map(User::getId)
                 .toList();
         Map<Long, List<Long>> byUser = staffIds.isEmpty()

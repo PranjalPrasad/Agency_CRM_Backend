@@ -27,9 +27,9 @@ public class CampaignStatusJob implements ScheduledJob {
         this.automationService = automationService;
     }
 
-    @Scheduled(cron = "0 5 * * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 5 * * * *", zone = "UTC")
     public void scheduled() {
-        run(LocalDateTime.now(DateTimeUtil.AGENCY_ZONE).truncatedTo(ChronoUnit.HOURS).format(HOUR_KEY));
+        run(LocalDateTime.now(java.time.ZoneOffset.UTC).truncatedTo(ChronoUnit.HOURS).format(HOUR_KEY));
     }
 
     @Override
@@ -39,6 +39,10 @@ public class CampaignStatusJob implements ScheduledJob {
 
     @Override
     public void run(String runKey) {
-        executor.execute(name(), runKey, () -> automationService.run());
+        executor.executeForEachAgency(name(), runKey, work());
+    }
+
+    private JobWork work() {
+        return () -> automationService.run();
     }
 }

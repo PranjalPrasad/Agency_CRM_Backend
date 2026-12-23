@@ -1,5 +1,19 @@
 package com.DM.CRM.service.serviceImpl;
 
+import java.util.IdentityHashMap;
+
+import org.springframework.core.io.ByteArrayResource;
+
+import com.DM.CRM.repository.MediaFileDataRepository;
+
+import com.DM.CRM.entity.MediaFileData;
+
+import com.DM.CRM.dto.responseDto.StoredImage;
+
+import com.DM.CRM.dto.responseDto.ProcessedImage;
+
+import com.DM.CRM.service.ImageService;
+
 import com.DM.CRM.dto.requestDto.MediaFileUpdateRequest;
 import com.DM.CRM.dto.requestDto.MediaMoveRequest;
 import com.DM.CRM.dto.responseDto.MediaDownloadResponse;
@@ -56,11 +70,13 @@ import java.util.UUID;
 @Transactional
 public class MediaFileServiceImpl implements MediaFileService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER, Role.CLIENT_ADMIN};
     private static final long STORAGE_LIMIT_BYTES = 10L * 1024 * 1024 * 1024; // 10 GB per client, as the Media screen shows
     private static final int MAX_FILES_PER_UPLOAD = 20;
     private static final int MAX_TAGS = 10;
     private static final int MAX_TAG_LENGTH = 30;
+    /** Extensions that go into the database (the same checks and limit as logos). SVG stays on disk: it can carry scripts. */
+    private static final Set<String> DB_IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
 
     private final MediaFileRepository fileRepository;
     private final MediaFolderRepository folderRepository;
@@ -70,6 +86,8 @@ public class MediaFileServiceImpl implements MediaFileService {
     private final ClientAccessService clientAccessService;
     private final MediaMapper mediaMapper;
     private final AuditService auditService;
+    private final ImageService imageService;
+    private final MediaFileDataRepository dataRepository;
 
     public MediaFileServiceImpl(MediaFileRepository fileRepository,
                                 MediaFolderRepository folderRepository,
@@ -78,7 +96,9 @@ public class MediaFileServiceImpl implements MediaFileService {
                                 CurrentUserService currentUserService,
                                 ClientAccessService clientAccessService,
                                 MediaMapper mediaMapper,
-                                AuditService auditService) {
+                                AuditService auditService,
+                                ImageService imageService,
+                                MediaFileDataRepository dataRepository) {
         this.fileRepository = fileRepository;
         this.folderRepository = folderRepository;
         this.clientRepository = clientRepository;
@@ -87,6 +107,8 @@ public class MediaFileServiceImpl implements MediaFileService {
         this.clientAccessService = clientAccessService;
         this.mediaMapper = mediaMapper;
         this.auditService = auditService;
+        this.imageService = imageService;
+        this.dataRepository = dataRepository;
     }
 
     @Override
@@ -133,8 +155,13 @@ public class MediaFileServiceImpl implements MediaFileService {
 
         // 1. check every file first, so a bad file never leaves the others half uploaded
         long incoming = 0;
+        Map<MultipartFile, ProcessedImage> pictures = new IdentityHashMap<>();
         for (MultipartFile file : files) {
-            validate(file);
+            if (isDatabaseImage(file)) {
+                pictures.put(file, checkPicture(file));
+            } else {
+                validate(file);
+            }
             incoming += file.getSize();
         }
         if (fileRepository.sumSizeByClientId(clientId) + incoming > STORAGE_LIMIT_BYTES) {
@@ -146,7 +173,10 @@ public class MediaFileServiceImpl implements MediaFileService {
         try {
             List<MediaFile> saved = new ArrayList<>();
             for (MultipartFile file : files) {
-                saved.add(storeOne(clientId, folderId, tagText, file, storedKeys));
+                ProcessedImage picture = pictures.get(file);
+                saved.add(picture != null
+                        ? storePicture(clientId, folderId, tagText, file, picture)
+                        : storeOne(clientId, folderId, tagText, file, storedKeys));
             }
             for (MediaFile file : saved) {
                 auditService.record(AuditCategory.CLIENT, clientId, file.getId(),
@@ -185,7 +215,7 @@ public class MediaFileServiceImpl implements MediaFileService {
             findFolderOfClient(file.getClientId(), request.folderId());
         }
         // the file keeps its real extension, so a download never gets a wrong one
-        String ext = MediaFileUtil.extensionOf(file.getStoredPath());
+        String ext = MediaFileUtil.extensionOf(file.getName());
         String name = MediaFileUtil.cleanName(request.name());
         if (!MediaFileUtil.extensionOf(name).equals(ext)) {
             name = MediaFileUtil.cleanName(name + "." + ext);
@@ -231,12 +261,17 @@ public class MediaFileServiceImpl implements MediaFileService {
         clientAccessService.assertCanAccess(file.getClientId());
 
         // Step 9: before deleting, refuse when a creative still uses this file.
+        if (file.isImageInDb()) {
+            dataRepository.deleteByMediaFileId(file.getId());
+        }
         fileRepository.delete(file);
 
         auditService.record(AuditCategory.CLIENT, file.getClientId(), file.getId(), "Deleted media " + file.getName());
 
         // Last, so a failed database step never leaves a row without its file.
-        storage.delete(file.getStoredPath());
+        if (file.getStoredPath() != null) {
+            storage.delete(file.getStoredPath());
+        }
         if (file.getThumbPath() != null) {
             storage.delete(file.getThumbPath());
         }
@@ -248,8 +283,10 @@ public class MediaFileServiceImpl implements MediaFileService {
         MediaFile file = findFile(id);
         clientAccessService.assertCanAccess(file.getClientId());
 
-        String ext = MediaFileUtil.extensionOf(file.getStoredPath());
-        Resource resource = storage.load(file.getStoredPath());
+        String ext = MediaFileUtil.extensionOf(file.getName());
+        Resource resource = file.isImageInDb()
+                ? new ByteArrayResource(originalOf(file).bytes())
+                : storage.load(file.getStoredPath());
         return new MediaDownloadResponse(resource, file.getName(), file.getContentType(),
                 inline && MediaFileUtil.canShowInline(ext));
     }
@@ -260,12 +297,144 @@ public class MediaFileServiceImpl implements MediaFileService {
         MediaFile file = findFile(id);
         clientAccessService.assertCanAccess(file.getClientId());
 
+        if (file.isImageInDb()) {
+            StoredImage thumb = thumbOf(file);
+            return new MediaDownloadResponse(new ByteArrayResource(thumb.bytes()),
+                    "thumbnail-" + file.getId() + "." + extensionOfContentType(thumb.contentType()), thumb.contentType(), true);
+        }
         if (file.getThumbPath() == null) {
             throw new NotFoundException("This file has no thumbnail");
         }
         String ext = MediaFileUtil.extensionOf(file.getThumbPath());
         return new MediaDownloadResponse(storage.load(file.getThumbPath()), "thumbnail-" + file.getId() + "." + ext,
                 MediaFileUtil.contentTypeOf(ext), true);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StoredImage image(Long id) {
+        MediaFile file = findFile(id);
+        clientAccessService.assertCanAccess(file.getClientId());
+        return pictureOf(file);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StoredImage thumb(Long id) {
+        MediaFile file = findFile(id);
+        clientAccessService.assertCanAccess(file.getClientId());
+        if (file.isImageInDb()) {
+            return thumbOf(file);
+        }
+        if (file.getThumbPath() == null) {
+            // an old disk picture without a thumbnail: the picture itself
+            return pictureOf(file);
+        }
+        String ext = MediaFileUtil.extensionOf(file.getThumbPath());
+        return new StoredImage(readBytes(storage.load(file.getThumbPath())), MediaFileUtil.contentTypeOf(ext), diskEtag(file) + "-t");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MediaDownloadResponse publicFile(Long id) {
+        MediaFile file = findFile(id);
+        if (file.getMediaType() != MediaType.IMAGE && file.getMediaType() != MediaType.VIDEO) {
+            throw new NotFoundException("File not found");
+        }
+        String ext = MediaFileUtil.extensionOf(file.getName());
+        Resource resource = file.isImageInDb()
+                ? new ByteArrayResource(originalOf(file).bytes())
+                : storage.load(file.getStoredPath());
+        return new MediaDownloadResponse(resource, file.getName(), file.getContentType(), MediaFileUtil.canShowInline(ext));
+    }
+
+    // ------------------------------------------------------------------ picture helpers
+
+    private boolean isDatabaseImage(MultipartFile file) {
+        String ext = MediaFileUtil.extensionOf(MediaFileUtil.cleanName(file.getOriginalFilename()));
+        return DB_IMAGE_EXTENSIONS.contains(ext);
+    }
+
+    /** Runs the shared picture checks. The real type must match the extension: a text file renamed .png is refused. */
+    private ProcessedImage checkPicture(MultipartFile file) {
+        String name = MediaFileUtil.cleanName(file.getOriginalFilename());
+        String ext = MediaFileUtil.extensionOf(name);
+        ProcessedImage picture = imageService.process(file);
+        String real = picture.extension();
+        boolean sameKind = real.equals(ext) || ("jpg".equals(real) && "jpeg".equals(ext));
+        if (!sameKind) {
+            throw new ValidationException(name + " is not a real ." + ext + " file");
+        }
+        return picture;
+    }
+
+    private MediaFile storePicture(Long clientId, Long folderId, String tags, MultipartFile file, ProcessedImage picture) {
+        MediaFile media = new MediaFile();
+        media.setClientId(clientId);
+        media.setFolderId(folderId);
+        media.setName(MediaFileUtil.cleanName(file.getOriginalFilename()));
+        media.setStoredPath(null);
+        media.setImageInDb(true);
+        media.setMediaType(MediaType.IMAGE);
+        media.setContentType(picture.contentType());
+        media.setSizeBytes(picture.sizeBytes());
+        media.setWidth(picture.width());
+        media.setHeight(picture.height());
+        media.setTags(tags);
+        MediaFile saved = fileRepository.save(media);
+
+        MediaFileData blob = new MediaFileData();
+        blob.setMediaFileId(saved.getId());
+        blob.apply(picture);
+        dataRepository.save(blob);
+        return saved;
+    }
+
+    private StoredImage originalOf(MediaFile file) {
+        return dataRepository.findOriginal(file.getId()).orElseThrow(() -> new NotFoundException("File not found"));
+    }
+
+    /** The stored thumbnail, or the original when the picture was too small to need one. */
+    private StoredImage thumbOf(MediaFile file) {
+        StoredImage thumb = dataRepository.findThumbnail(file.getId()).orElseThrow(() -> new NotFoundException("File not found"));
+        if (thumb.bytes() == null) {
+            StoredImage original = originalOf(file);
+            return new StoredImage(original.bytes(), original.contentType(), original.etag());
+        }
+        return new StoredImage(thumb.bytes(), thumb.contentType(), thumb.etag() + "-t");
+    }
+
+    /** The picture in full size. Only pictures that are safe to show in a browser (not SVG). */
+    private StoredImage pictureOf(MediaFile file) {
+        if (file.isImageInDb()) {
+            return originalOf(file);
+        }
+        String ext = MediaFileUtil.extensionOf(file.getName());
+        if (file.getMediaType() != MediaType.IMAGE || !MediaFileUtil.canShowInline(ext)) {
+            throw new NotFoundException("This file is not a picture");
+        }
+        return new StoredImage(readBytes(storage.load(file.getStoredPath())), file.getContentType(), diskEtag(file));
+    }
+
+    private static String diskEtag(MediaFile file) {
+        return file.getId() + "-" + (file.getUpdatedAt() == null ? 0 : file.getUpdatedAt().toEpochMilli());
+    }
+
+    private static byte[] readBytes(Resource resource) {
+        try {
+            return resource.getContentAsByteArray();
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Could not read the file", ex);
+        }
+    }
+
+    private static String extensionOfContentType(String contentType) {
+        return switch (contentType == null ? "" : contentType) {
+            case "image/jpeg" -> "jpg";
+            case "image/gif" -> "gif";
+            case "image/webp" -> "webp";
+            default -> "png";
+        };
     }
 
     // ------------------------------------------------------------------ upload helpers

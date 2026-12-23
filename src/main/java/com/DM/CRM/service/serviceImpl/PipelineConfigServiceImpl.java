@@ -40,7 +40,7 @@ import java.util.Set;
 @Transactional
 public class PipelineConfigServiceImpl implements PipelineConfigService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final List<ActivityType> RULE_TYPES =
             List.of(ActivityType.CALL, ActivityType.WHATSAPP, ActivityType.EMAIL, ActivityType.MEETING);
 

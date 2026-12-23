@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "experiment_variants")
-public class ExperimentVariant extends BaseEntity {
+public class ExperimentVariant extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

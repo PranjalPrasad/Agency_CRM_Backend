@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "meta_form_links")
-public class MetaFormLink extends BaseEntity {
+public class MetaFormLink extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

@@ -30,7 +30,7 @@ public class ClientAccessService {
         if (clientId == null) {
             throw new ValidationException("clientId is required");
         }
-        if (currentUserService.getRole() == Role.OWNER) {
+        if (currentUserService.getRole() == Role.AGENCY_ADMIN) {
             return true;
         }
         return currentUserService.getAssignedClientIds().contains(clientId);
@@ -38,7 +38,7 @@ public class ClientAccessService {
 
     /** True for the Owner. Lists for the Owner need no client filter. */
     public boolean hasAllClientAccess() {
-        return currentUserService.getRole() == Role.OWNER;
+        return currentUserService.getRole() == Role.AGENCY_ADMIN;
     }
 
     /** Client ids to filter list queries with (for non-owners). */

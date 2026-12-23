@@ -61,10 +61,10 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public class DashboardServiceImpl implements DashboardService {
 
-    private static final Role[] TASK_ROLES = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER, Role.ACCOUNTANT};
-    private static final Role[] LEAD_ROLES = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
-    private static final Role[] PERFORMANCE_ROLES = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
-    private static final Role[] BILLING_ROLES = {Role.OWNER, Role.MANAGER, Role.ACCOUNTANT, Role.CLIENT_ADMIN};
+    private static final Role[] TASK_ROLES = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER, Role.ACCOUNTANT};
+    private static final Role[] LEAD_ROLES = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
+    private static final Role[] PERFORMANCE_ROLES = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
+    private static final Role[] BILLING_ROLES = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.ACCOUNTANT, Role.CLIENT_ADMIN};
     private static final List<InvoiceStatus> OPEN_INVOICES =
             List.of(InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE);
     private static final LocalDate FAR_PAST = LocalDate.of(2000, 1, 1);
@@ -205,7 +205,7 @@ public class DashboardServiceImpl implements DashboardService {
 
         // ---- recent activity (Owner only, the audit log is Owner only)
         List<DashboardActivityResponse> activity = new ArrayList<>();
-        if (role == Role.OWNER) {
+        if (role == Role.AGENCY_ADMIN) {
             sections.add("activity");
             activity = recentActivity(clientId);
         }

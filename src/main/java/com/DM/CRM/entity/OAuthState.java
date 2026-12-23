@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.Platform;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "oauth_states")
-public class OAuthState extends BaseEntity {
+public class OAuthState extends TenantEntity {
 
     @Column(name = "state", nullable = false, length = 80)
     private String state;

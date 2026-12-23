@@ -36,7 +36,7 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class ReportServiceImpl implements ReportService {
 
-    private static final Role[] CAN_VIEW = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
+    private static final Role[] CAN_VIEW = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
     private static final int DEFAULT_DAYS = 30;
     private static final int MAX_DAYS = 366;
     private static final int MAX_CAMPAIGN_ROWS = 50;

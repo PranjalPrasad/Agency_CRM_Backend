@@ -58,8 +58,8 @@ import java.util.Set;
 @Transactional
 public class ExperimentServiceImpl implements ExperimentService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
-    private static final Role[] CAN_READ = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
+    private static final Role[] CAN_READ = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER};
 
     private final ExperimentRepository experimentRepository;
     private final ExperimentVariantRepository variantRepository;

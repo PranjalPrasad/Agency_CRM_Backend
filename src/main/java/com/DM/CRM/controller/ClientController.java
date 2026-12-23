@@ -59,7 +59,7 @@ public class ClientController {
 
     @PostMapping("/clients")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<ClientResponse> create(@Valid @RequestBody ClientRequest request) {
         return ApiResponse.success(clientService.create(request), "Client created");
     }
@@ -71,13 +71,13 @@ public class ClientController {
     }
 
     @PutMapping("/clients/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ClientResponse> update(@PathVariable Long id, @Valid @RequestBody ClientRequest request) {
         return ApiResponse.success(clientService.update(id, request), "Client updated");
     }
 
     @PatchMapping("/clients/{id}/status")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<ClientResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody ClientStatusRequest request) {
         return ApiResponse.success(clientService.changeStatus(id, request), "Client status changed");
     }
@@ -98,21 +98,21 @@ public class ClientController {
 
     @PostMapping("/clients/{id}/contacts")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ClientContactResponse> addContact(@PathVariable Long id,
                                                          @Valid @RequestBody ClientContactRequest request) {
         return ApiResponse.success(clientService.addContact(id, request), "Contact added");
     }
 
     @PutMapping("/client-contacts/{contactId}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ClientContactResponse> updateContact(@PathVariable Long contactId,
                                                             @Valid @RequestBody ClientContactRequest request) {
         return ApiResponse.success(clientService.updateContact(contactId, request), "Contact updated");
     }
 
     @DeleteMapping("/client-contacts/{contactId}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<Void> deleteContact(@PathVariable Long contactId) {
         clientService.deleteContact(contactId);
         return ApiResponse.success(null, "Contact deleted");
@@ -121,7 +121,7 @@ public class ClientController {
     // ---------------- communications
 
     @GetMapping("/clients/{id}/communications")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','ACCOUNTANT')")
     public ApiResponse<PageResponse<CommunicationResponse>> listCommunications(@PathVariable Long id,
                                                                                @RequestParam(required = false) CommunicationType type,
                                                                                @RequestParam(required = false) String q,
@@ -132,14 +132,14 @@ public class ClientController {
 
     @PostMapping("/clients/{id}/communications")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CommunicationResponse> logCommunication(@PathVariable Long id,
                                                                @Valid @RequestBody CommunicationRequest request) {
         return ApiResponse.success(clientService.logCommunication(id, request), "Saved to the communication timeline");
     }
 
     @PatchMapping("/communications/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<CommunicationResponse> updateCommunicationDone(@PathVariable Long id,
                                                                       @Valid @RequestBody CommunicationDoneRequest request) {
         return ApiResponse.success(clientService.updateCommunicationDone(id, request), "Commitment updated");

@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.InvoiceDocType;
 import com.DM.CRM.enums.InvoiceStatus;
 import jakarta.persistence.Column;
@@ -17,7 +17,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "invoices")
-public class Invoice extends BaseEntity {
+public class Invoice extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

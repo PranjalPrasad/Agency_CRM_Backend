@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
 @Transactional
 public class ReportScheduleServiceImpl implements ReportScheduleService {
 
-    private static final Role[] CAN_MANAGE = {Role.OWNER, Role.MANAGER};
+    private static final Role[] CAN_MANAGE = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final int MAX_SCHEDULES_PER_CLIENT = 10;
     private static final int MAX_RECIPIENTS = 5;
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s,;]+@[^@\\s,;]+\\.[^@\\s,;]+$");

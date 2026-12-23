@@ -56,6 +56,10 @@ public class AuditLogServiceImpl implements AuditService, AuditLogService {
 
     @Override
     public void record(AuditCategory category, Long clientId, Long targetId, String text) {
+        if (!com.DM.CRM.tenant.TenantContext.hasAgency()) {
+            // no agency known (for example a failed login for an unknown email): there is no chain to append to
+            return;
+        }
         // no access check on purpose: any module (and the system itself) may write an audit row
         Long actorUserId = null;
         String actorName = "System";
@@ -82,7 +86,7 @@ public class AuditLogServiceImpl implements AuditService, AuditLogService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<AuditLogResponse> list(AuditLogRequest filter) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         Instant fromTime = filter.from() == null ? null : DateTimeUtil.startOfDay(filter.from());
         Instant toTime = filter.to() == null ? null : DateTimeUtil.startOfDay(filter.to().plusDays(1));
@@ -97,7 +101,7 @@ public class AuditLogServiceImpl implements AuditService, AuditLogService {
     @Override
     @Transactional(readOnly = true)
     public AuditVerifyResponse verify() {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         String expectedPrev = GENESIS;
         long checked = 0;

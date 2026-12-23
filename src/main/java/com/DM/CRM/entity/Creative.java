@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.CreativeFormat;
 import com.DM.CRM.enums.CreativeStatus;
 import jakarta.persistence.Column;
@@ -18,7 +18,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "creatives")
-public class Creative extends BaseEntity {
+public class Creative extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

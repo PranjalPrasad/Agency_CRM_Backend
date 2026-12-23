@@ -45,6 +45,9 @@ public class MetaWebhookServiceImpl implements MetaWebhookService {
     private final TokenCryptoService tokenCryptoService;
     private final IntegrationLogService logService;
     private final ApplicationEventPublisher eventPublisher;
+    private final com.DM.CRM.tenant.AgencyResolver agencyResolver;
+    private final com.DM.CRM.service.AgencyService agencyService;
+    private final org.springframework.transaction.support.TransactionTemplate transactionTemplate;
 
     public MetaWebhookServiceImpl(MetaProvider metaProvider,
                                   MetaFormLinkRepository formLinkRepository,
@@ -52,7 +55,10 @@ public class MetaWebhookServiceImpl implements MetaWebhookService {
                                   OAuthTokenRepository tokenRepository,
                                   TokenCryptoService tokenCryptoService,
                                   IntegrationLogService logService,
-                                  ApplicationEventPublisher eventPublisher) {
+                                  ApplicationEventPublisher eventPublisher,
+                                  com.DM.CRM.tenant.AgencyResolver agencyResolver,
+                                  com.DM.CRM.service.AgencyService agencyService,
+                                  org.springframework.transaction.support.TransactionTemplate transactionTemplate) {
         this.metaProvider = metaProvider;
         this.formLinkRepository = formLinkRepository;
         this.connectionRepository = connectionRepository;
@@ -60,6 +66,9 @@ public class MetaWebhookServiceImpl implements MetaWebhookService {
         this.tokenCryptoService = tokenCryptoService;
         this.logService = logService;
         this.eventPublisher = eventPublisher;
+        this.agencyResolver = agencyResolver;
+        this.agencyService = agencyService;
+        this.transactionTemplate = transactionTemplate;
     }
 
     @Override
@@ -75,7 +84,12 @@ public class MetaWebhookServiceImpl implements MetaWebhookService {
         return challenge;
     }
 
+    /**
+     * Not in one big transaction: the agency of each lead is only known after its form id is looked up,
+     * and Hibernate reads the agency when a transaction opens. So each lead gets its own transaction inside its agency.
+     */
     @Override
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     public void receive(String rawBody, String signatureHeader) {
         if (!metaProvider.verifySignature(rawBody, signatureHeader)) {
             logService.record(null, Platform.META, "Webhook rejected", IntegrationLogStatus.ERROR, "Signature does not match");
@@ -118,6 +132,23 @@ public class MetaWebhookServiceImpl implements MetaWebhookService {
 
     /** One bad lead must not stop the others, and Meta must still get a 200 so it does not retry forever. */
     private void handleLead(String pageId, String formId, String leadId) {
+        Long agencyId = formId == null ? null : agencyResolver.agencyIdByMetaFormId(formId);
+        if (agencyId == null) {
+            // no agency owns this form (or it is switched off): nothing to attach a log line to
+            org.slf4j.LoggerFactory.getLogger(MetaWebhookServiceImpl.class)
+                    .warn("Meta lead ignored: no active form link for form {} (page {})", formId, pageId);
+            return;
+        }
+        try {
+            agencyService.runAs(agencyId, () ->
+                    transactionTemplate.executeWithoutResult(status -> handleLeadForAgency(pageId, formId, leadId)));
+        } catch (RuntimeException ex) {
+            org.slf4j.LoggerFactory.getLogger(MetaWebhookServiceImpl.class)
+                    .error("Meta lead {} could not be saved for agency {}", leadId, agencyId, ex);
+        }
+    }
+
+    private void handleLeadForAgency(String pageId, String formId, String leadId) {
         Long clientId = null;
         try {
             Optional<MetaFormLink> found = formId == null ? Optional.empty() : formLinkRepository.findFirstByFormIdAndActiveTrueOrderByIdDesc(formId);

@@ -1,6 +1,6 @@
 package com.DM.CRM.render;
 
-import com.DM.CRM.config.AgencyProperties;
+import com.DM.CRM.service.AgencyProfile;
 import com.DM.CRM.dto.responseDto.MetricsSummaryResponse;
 import com.DM.CRM.dto.responseDto.ReportCountResponse;
 import com.DM.CRM.dto.responseDto.ReportDayRowResponse;
@@ -31,9 +31,9 @@ public class ReportXlsxRenderer {
     private static final String[] ROW_HEADS = {"Spend (Rs.)", "Impressions", "Clicks", "Leads", "Conversions",
             "CTR %", "CPC (Rs.)", "Cost per lead (Rs.)", "Conversion rate %"};
 
-    private final AgencyProperties agency;
+    private final AgencyProfile agency;
 
-    public ReportXlsxRenderer(AgencyProperties agency) {
+    public ReportXlsxRenderer(AgencyProfile agency) {
         this.agency = agency;
     }
 

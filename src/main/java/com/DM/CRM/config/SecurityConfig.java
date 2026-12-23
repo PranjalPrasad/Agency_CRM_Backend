@@ -1,4 +1,8 @@
 package com.DM.CRM.config;
+
+import com.DM.CRM.repository.AgencyRepository;
+import com.DM.CRM.service.AgencyService;
+import com.DM.CRM.tenant.AgencyResolver;
 import com.DM.CRM.repository.UserRepository;
 import com.DM.CRM.security.JsonAccessDeniedHandler;
 import com.DM.CRM.security.JsonAuthenticationEntryPoint;
@@ -32,15 +36,24 @@ public class SecurityConfig {
     private final UserRepository userRepository;
     private final JsonAuthenticationEntryPoint authenticationEntryPoint;
     private final JsonAccessDeniedHandler accessDeniedHandler;
+    private final AgencyRepository agencyRepository;
+    private final AgencyService agencyService;
+    private final AgencyResolver agencyResolver;
 
     public SecurityConfig(JwtService jwtService,
                           UserRepository userRepository,
+                          AgencyRepository agencyRepository,
+                          AgencyService agencyService,
+                          AgencyResolver agencyResolver,
                           JsonAuthenticationEntryPoint authenticationEntryPoint,
                           JsonAccessDeniedHandler accessDeniedHandler) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
+        this.agencyRepository = agencyRepository;
+        this.agencyService = agencyService;
+        this.agencyResolver = agencyResolver;
     }
 
     @Bean
@@ -70,15 +83,17 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/mfa/verify", "/api/auth/refresh",
+                        .requestMatchers("/api/auth/login", "/api/auth/mfa", "/api/auth/mfa/resend", "/api/auth/mfa/verify", "/api/auth/refresh",
                                 "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api/webhooks/**").permitAll()
+                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/public/media/**").permitAll()
                         .requestMatchers("/api/integrations/meta/oauth/callback",
                                 "/api/integrations/google/oauth/callback").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(new JwtAuthFilter(jwtService, userRepository), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthFilter(jwtService, userRepository, agencyRepository, agencyService, agencyResolver), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

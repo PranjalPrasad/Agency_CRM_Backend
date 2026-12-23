@@ -36,6 +36,11 @@ public class CurrentUserService {
         return getAuthUser().getUserId();
     }
 
+    /** The caller's agency. Every query is already limited to it (TenantEntity); this is for code that needs the id. */
+    public Long getAgencyId() {
+        return getAuthUser().getAgencyId();
+    }
+
     public Role getRole() {
         return getAuthUser().getRole();
     }
@@ -46,7 +51,7 @@ public class CurrentUserService {
     }
 
     public boolean isOwner() {
-        return getRole() == Role.OWNER;
+        return getRole() == Role.AGENCY_ADMIN;
     }
 
     /**

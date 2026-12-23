@@ -48,4 +48,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("select u.id from User u where u.id in :ids and u.status = :status")
     List<Long> findIdsByIdInAndStatus(@Param("ids") Collection<Long> ids, @Param("status") EntityStatus status);
+
+    @org.springframework.data.jpa.repository.Query("select new com.DM.CRM.dto.responseDto.OptionResponse(e.id, e.fullName) "
+            + "from User e where e.status = com.DM.CRM.enums.EntityStatus.ACTIVE and e.role not in (com.DM.CRM.enums.Role.CLIENT_ADMIN, com.DM.CRM.enums.Role.CLIENT_VIEWER) "
+            + "and lower(e.fullName) like lower(concat('%', :q, '%')) order by e.fullName")
+    java.util.List<com.DM.CRM.dto.responseDto.OptionResponse> findOptions(@org.springframework.data.repository.query.Param("q") String q,
+                                                                          org.springframework.data.domain.Pageable limit);
 }

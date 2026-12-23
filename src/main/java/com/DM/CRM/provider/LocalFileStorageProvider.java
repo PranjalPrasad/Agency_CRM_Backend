@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * Keeps files on the server disk under app.storage.local-path (dev: ./uploads, prod: /var/kunash/files).
+ * Keeps files on the server disk under app.storage.local-path (dev: ./uploads, prod: /var/agency-crm/files).
  * Every key is checked so it can never point outside that folder.
  */
 @Component

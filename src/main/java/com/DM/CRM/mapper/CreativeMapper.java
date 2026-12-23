@@ -209,7 +209,7 @@ public class CreativeMapper {
                     file.getId(),
                     file.getName(),
                     file.getMediaType(),
-                    file.getThumbPath() == null ? null : base + "/thumbnail",
+                    file.hasThumbnail() ? base + "/thumbnail" : null,
                     base + "/download"));
         }
         return result;

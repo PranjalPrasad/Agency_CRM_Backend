@@ -27,6 +27,16 @@ class InvoiceNumberServiceImplTest {
     @Mock
     private InvoiceSequenceRepository sequenceRepository;
 
+    @org.junit.jupiter.api.BeforeEach
+    void enterAgency() {
+        com.DM.CRM.tenant.TenantContext.set(1L, java.time.ZoneOffset.UTC);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void leaveAgency() {
+        com.DM.CRM.tenant.TenantContext.clear();
+    }
+
     private InvoiceNumberServiceImpl service() {
         return new InvoiceNumberServiceImpl(sequenceRepository, new InvoiceProperties("KM", "PI", 15, "998361", "terms"));
     }
@@ -60,7 +70,7 @@ class InvoiceNumberServiceImplTest {
         assertThat(first).isEqualTo("KM/2026-27/0005");
         assertThat(second).isEqualTo("KM/2026-27/0006");
         assertThat(sequence.getLastNumber()).isEqualTo(6);
-        verify(sequenceRepository, times(2)).createIfMissing("INVOICE", "2026-27");
+        verify(sequenceRepository, times(2)).createIfMissing(1L, "INVOICE", "2026-27");
     }
 
     @Test

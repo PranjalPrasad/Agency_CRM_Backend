@@ -40,19 +40,19 @@ public class MediaFolderController {
 
     @PostMapping("/clients/{clientId}/media-folders")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<MediaFolderResponse> create(@PathVariable Long clientId, @Valid @RequestBody MediaFolderRequest request) {
         return ApiResponse.success(mediaFolderService.create(clientId, request), "Folder created");
     }
 
     @PutMapping("/media-folders/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<MediaFolderResponse> rename(@PathVariable Long id, @Valid @RequestBody MediaFolderRequest request) {
         return ApiResponse.success(mediaFolderService.rename(id, request), "Folder renamed");
     }
 
     @DeleteMapping("/media-folders/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         mediaFolderService.delete(id);
         return ApiResponse.success(null, "Folder deleted");

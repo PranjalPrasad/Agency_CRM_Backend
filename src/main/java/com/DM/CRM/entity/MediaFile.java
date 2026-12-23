@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.MediaType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,12 +9,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
 /**
- * One uploaded file of a client. The bytes are in storage; this row keeps the storage keys only.
+ * One uploaded file of a client. Pictures (PNG, JPEG, WEBP, GIF) are in media_file_data; everything else is in
+ * file storage and this row keeps the storage keys.
  * createdBy (from BaseEntity) is the user who uploaded the file.
  */
 @Entity
 @Table(name = "media_files")
-public class MediaFile extends BaseEntity {
+public class MediaFile extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;
@@ -25,8 +26,13 @@ public class MediaFile extends BaseEntity {
     @Column(name = "name", nullable = false, length = 200)
     private String name;
 
-    @Column(name = "stored_path", nullable = false, length = 255)
+    /** Disk or storage key. Null for pictures stored in the database (imageInDb). */
+    @Column(name = "stored_path", length = 255)
     private String storedPath;
+
+    /** True when the bytes are in media_file_data (PNG, JPEG, WEBP, GIF). */
+    @Column(name = "image_in_db", nullable = false)
+    private boolean imageInDb;
 
     @Column(name = "thumb_path", length = 255)
     private String thumbPath;
@@ -67,6 +73,12 @@ public class MediaFile extends BaseEntity {
 
     public String getThumbPath() { return thumbPath; }
     public void setThumbPath(String thumbPath) { this.thumbPath = thumbPath; }
+
+    public boolean isImageInDb() { return imageInDb; }
+    public void setImageInDb(boolean imageInDb) { this.imageInDb = imageInDb; }
+
+    /** A small picture has no separate thumbnail: the original is served as its thumbnail. */
+    public boolean hasThumbnail() { return imageInDb || thumbPath != null; }
 
     public MediaType getMediaType() { return mediaType; }
     public void setMediaType(MediaType mediaType) { this.mediaType = mediaType; }

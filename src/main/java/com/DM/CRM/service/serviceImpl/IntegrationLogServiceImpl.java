@@ -21,6 +21,11 @@ public class IntegrationLogServiceImpl implements IntegrationLogService {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(Long clientId, Platform platform, String event, IntegrationLogStatus status, String message) {
+        if (!com.DM.CRM.tenant.TenantContext.hasAgency()) {
+            // public webhook calls (verify, bad signature) come before any agency is known: nothing to attach the line to
+            org.slf4j.LoggerFactory.getLogger(IntegrationLogServiceImpl.class).warn("{} {}: {}", platform, event, message);
+            return;
+        }
         IntegrationLog line = new IntegrationLog();
         line.setClientId(clientId);
         line.setPlatform(platform);

@@ -45,7 +45,7 @@ import java.util.Optional;
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
 
-    private static final Role[] CAN_WRITE = {Role.OWNER, Role.ACCOUNTANT};
+    private static final Role[] CAN_WRITE = {Role.AGENCY_ADMIN, Role.ACCOUNTANT};
     private static final List<InvoiceStatus> PAYABLE = List.of(InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE);
 
     private final InvoiceRepository invoiceRepository;

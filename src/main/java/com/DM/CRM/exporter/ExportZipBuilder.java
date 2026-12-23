@@ -1,5 +1,6 @@
 package com.DM.CRM.exporter;
 
+import com.DM.CRM.tenant.TenantContext;
 import com.DM.CRM.dto.responseDto.ExportZipResult;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
@@ -63,7 +64,7 @@ public class ExportZipBuilder {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         int totalRows = 0;
         StringBuilder readme = new StringBuilder();
-        readme.append("Kunash CRM data export\r\nScope: ").append(scopeLabel).append("\r\nCreated: ").append(createdOn)
+        readme.append("CRM data export\r\nScope: ").append(scopeLabel).append("\r\nCreated: ").append(createdOn)
                 .append("\r\n\r\nFiles (rows):\r\n");
         try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
             for (Map.Entry<String, String> table : TABLES.entrySet()) {
@@ -89,8 +90,11 @@ public class ExportZipBuilder {
      * The text starts with a byte order mark, so Excel shows Indian names correctly.
      */
     private int readTable(String table, String clientColumn, Long clientId, StringBuilder csv) {
-        String sql = "select * from `" + table + "`" + (clientId == null ? "" : " where `" + clientColumn + "` = ?");
-        Object[] args = clientId == null ? new Object[0] : new Object[]{clientId};
+        String sql = "select * from `" + table + "`" + " where agency_id = ?"
+                + (clientId == null ? "" : " and `" + clientColumn + "` = ?");
+        // plain JDBC skips Hibernate's tenant filter, so the agency is added by hand
+        Long agencyId = TenantContext.requireAgencyId();
+        Object[] args = clientId == null ? new Object[]{agencyId} : new Object[]{agencyId, clientId};
         csv.append('\uFEFF');
         ResultSetExtractor<Integer> extractor = rs -> {
             ResultSetMetaData meta = rs.getMetaData();

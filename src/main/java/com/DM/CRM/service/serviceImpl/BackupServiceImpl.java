@@ -58,7 +58,7 @@ public class BackupServiceImpl implements BackupService {
     public BackupServiceImpl(FileStorageProvider storage,
                              AuditService auditService,
                              @Value("${app.backup.enabled:false}") boolean enabled,
-                             @Value("${app.backup.path:/var/kunash/backups}") String path,
+                             @Value("${app.backup.path:/var/agency-crm/backups}") String path,
                              @Value("${app.backup.keep-days:14}") int keepDays,
                              @Value("${app.backup.mysqldump:mysqldump}") String mysqldump,
                              @Value("${app.backup.copy-to-storage:false}") boolean copyToStorage,

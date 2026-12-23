@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ActivityType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "activity_rules")
-public class ActivityRule extends BaseEntity {
+public class ActivityRule extends TenantEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "activity_type", nullable = false, length = 20)

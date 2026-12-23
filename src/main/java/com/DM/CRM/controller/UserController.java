@@ -40,7 +40,7 @@ public class UserController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<PageResponse<UserResponse>> list(@RequestParam(required = false) String q,
                                                         @RequestParam(required = false) Role role,
                                                         @RequestParam(required = false) EntityStatus status,
@@ -50,39 +50,39 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<UserResponse> get(@PathVariable Long id) {
         return ApiResponse.success(userService.get(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<UserResponse> create(@Valid @RequestBody UserRequest request) {
         return ApiResponse.success(userService.create(request), "User created");
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
         return ApiResponse.success(userService.update(id, request), "User updated");
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<UserResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody UserStatusRequest request) {
         return ApiResponse.success(userService.changeStatus(id, request), "Status updated");
     }
 
     @PostMapping("/{id}/invite")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<InviteResponse> invite(@PathVariable Long id) {
         InviteResponse response = userService.invite(id);
         return ApiResponse.success(response, response.emailSent() ? "Invite sent" : "Invite saved, but the email could not be sent");
     }
 
     @PutMapping("/{id}/clients")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<UserClientAccessResponse> assignClients(@PathVariable Long id,
                                                                @Valid @RequestBody UserClientAccessRequest request) {
         return ApiResponse.success(userService.assignClients(id, request), "Client access saved");

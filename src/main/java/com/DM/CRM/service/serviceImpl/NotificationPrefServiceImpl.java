@@ -49,13 +49,13 @@ public class NotificationPrefServiceImpl implements NotificationPrefService {
     @Override
     @Transactional(readOnly = true)
     public List<NotificationPrefResponse> list() {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         return settingsMapper.toPrefResponses(prefRepository.findAll());
     }
 
     @Override
     public List<NotificationPrefResponse> update(NotificationPrefsRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         Set<NotificationType> seen = new HashSet<>();
         for (NotificationPrefRequest item : request.items()) {

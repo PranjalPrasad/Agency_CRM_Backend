@@ -52,7 +52,7 @@ import java.util.List;
 @Transactional
 public class CampaignPublishServiceImpl implements CampaignPublishService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
 
     private final CampaignRepository campaignRepository;
     private final CampaignCreativeRepository campaignCreativeRepository;

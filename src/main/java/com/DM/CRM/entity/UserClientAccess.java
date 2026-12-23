@@ -1,5 +1,5 @@
 package com.DM.CRM.entity;
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "user_client_access")
-public class UserClientAccess extends BaseEntity {
+public class UserClientAccess extends TenantEntity {
 
     @Column(name = "user_id", nullable = false)
     private Long userId;

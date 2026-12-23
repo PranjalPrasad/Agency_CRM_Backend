@@ -51,8 +51,8 @@ import java.util.List;
 @Transactional
 public class ClientServiceImpl implements ClientService {
 
-    private static final Role[] STAFF = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER, Role.ACCOUNTANT};
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] STAFF = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER, Role.ACCOUNTANT};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
 
     private final ClientRepository clientRepository;
     private final ClientContactRepository contactRepository;
@@ -106,7 +106,7 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ClientResponse create(ClientRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         String name = request.name().trim();
         if (clientRepository.existsByNameIgnoreCase(name)) {
@@ -129,7 +129,7 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ClientResponse update(Long id, ClientRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER, Role.MANAGER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN, Role.EXECUTIVE);
         clientAccessService.assertCanAccess(id);
 
         Client client = findClient(id);
@@ -149,7 +149,7 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ClientResponse changeStatus(Long id, ClientStatusRequest request) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
         clientAccessService.assertCanAccess(id);
 
         EntityStatus status = request.status();

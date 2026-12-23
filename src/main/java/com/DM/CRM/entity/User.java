@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.EntityStatus;
 import com.DM.CRM.enums.Role;
 import jakarta.persistence.Column;
@@ -18,7 +18,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "users")
-public class User extends BaseEntity {
+public class User extends TenantEntity {
 
     @Column(name = "email", nullable = false, length = 190, unique = true)
     private String email;

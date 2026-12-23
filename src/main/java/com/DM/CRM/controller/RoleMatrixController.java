@@ -20,7 +20,7 @@ public class RoleMatrixController {
     }
 
     @GetMapping("/matrix")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<RoleMatrixResponse> matrix() {
         return ApiResponse.success(roleMatrixService.getMatrix());
     }

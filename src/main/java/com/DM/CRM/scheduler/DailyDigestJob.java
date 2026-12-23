@@ -22,9 +22,9 @@ public class DailyDigestJob implements ScheduledJob {
         this.digestService = digestService;
     }
 
-    @Scheduled(cron = "0 0 8 * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 0 * * * *", zone = "UTC")
     public void scheduled() {
-        run(DateTimeUtil.today().toString());
+        executor.executeDaily(name(), 8, work());
     }
 
     @Override
@@ -34,6 +34,10 @@ public class DailyDigestJob implements ScheduledJob {
 
     @Override
     public void run(String runKey) {
-        executor.execute(name(), runKey, () -> digestService.sendDigests());
+        executor.executeForEachAgency(name(), runKey, work());
+    }
+
+    private JobWork work() {
+        return () -> digestService.sendDigests();
     }
 }

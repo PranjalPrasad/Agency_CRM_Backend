@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -12,7 +12,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "plan_prices")
-public class PlanPrice extends BaseEntity {
+public class PlanPrice extends TenantEntity {
 
     @Column(name = "plan_id", nullable = false)
     private Long planId;

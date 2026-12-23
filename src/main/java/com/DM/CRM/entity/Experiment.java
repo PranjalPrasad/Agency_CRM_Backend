@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ExperimentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "experiments")
-public class Experiment extends BaseEntity {
+public class Experiment extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

@@ -39,7 +39,7 @@ import java.util.List;
 @RequestMapping("/api/integrations/meta")
 public class MetaIntegrationController {
 
-    private static final String ROLES = "hasAnyRole('OWNER','MANAGER','ADS_MANAGER')";
+    private static final String ROLES = "hasAnyRole('AGENCY_ADMIN','EXECUTIVE')";
 
     private final MetaIntegrationService metaIntegrationService;
 

@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.LeadSource;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "leads")
-public class Lead extends BaseEntity {
+public class Lead extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;
@@ -81,9 +81,6 @@ public class Lead extends BaseEntity {
     @Column(name = "lost_reason", length = 200)
     private String lostReason;
 
-    /** Set when this lead was converted into a client. */
-    @Column(name = "converted_client_id")
-    private Long convertedClientId;
 
     public Lead() {
     }
@@ -148,8 +145,6 @@ public class Lead extends BaseEntity {
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
 
-    public Long getConvertedClientId() { return convertedClientId; }
-    public void setConvertedClientId(Long convertedClientId) { this.convertedClientId = convertedClientId; }
 
     public String getLostReason() { return lostReason; }
     public void setLostReason(String lostReason) { this.lostReason = lostReason; }

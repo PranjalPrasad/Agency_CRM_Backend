@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ReportFormat;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +16,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "export_jobs")
-public class ExportJob extends BaseEntity {
+public class ExportJob extends TenantEntity {
 
     @Column(name = "client_id")
     private Long clientId;

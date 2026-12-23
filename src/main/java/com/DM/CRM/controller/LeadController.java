@@ -87,7 +87,7 @@ public class LeadController {
     }
 
     @GetMapping("/export")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ResponseEntity<byte[]> export(@RequestParam(required = false) Long clientId,
                                          @RequestParam(required = false) Long campaignId,
                                          @RequestParam(required = false) Long stageId,
@@ -106,7 +106,7 @@ public class LeadController {
     }
 
     @PostMapping(value = "/import", consumes = "multipart/form-data")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadImportResponse> importCsv(@RequestParam Long clientId,
                                                      @RequestParam(required = false) Long campaignId,
                                                      @RequestParam(required = false) Long ownerUserId,
@@ -121,14 +121,14 @@ public class LeadController {
     }
 
     @PutMapping("/pipeline-config")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<PipelineConfigResponse> updatePipelineConfig(@Valid @RequestBody PipelineConfigRequest request) {
         return ApiResponse.success(pipelineConfigService.update(request), "Pipeline settings saved");
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadResponse> create(@Valid @RequestBody LeadRequest request) {
         return ApiResponse.success(leadService.create(request), "Lead added");
     }
@@ -140,33 +140,26 @@ public class LeadController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadResponse> update(@PathVariable Long id, @Valid @RequestBody LeadUpdateRequest request) {
         return ApiResponse.success(leadService.update(id, request), "Lead updated");
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadResponse> changeStage(@PathVariable Long id, @Valid @RequestBody LeadStatusRequest request) {
         return ApiResponse.success(leadService.changeStage(id, request), "Stage changed");
     }
 
-    @PostMapping("/{id}/convert")
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('OWNER')")
-    public ApiResponse<ClientResponse> convert(@PathVariable Long id) {
-        return ApiResponse.success(leadService.convertToClient(id), "Lead converted to client");
-    }
-
     @PatchMapping("/{id}/owner")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadResponse> changeOwner(@PathVariable Long id, @Valid @RequestBody LeadOwnerRequest request) {
         return ApiResponse.success(leadService.changeOwner(id, request), "Owner changed");
     }
 
     @PostMapping("/{id}/activities")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadDetailResponse> addActivity(@PathVariable Long id, @Valid @RequestBody LeadActivityRequest request) {
         return ApiResponse.success(leadService.addActivity(id, request), "Activity saved");
     }

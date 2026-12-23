@@ -30,6 +30,10 @@ public class LoginAttempt extends BaseEntity {
     @Column(name = "user_agent", length = 255)
     private String userAgent;
 
+    /** Agency of the user. Null when the email is unknown. Not a TenantEntity: failed logins are written before an agency is known. */
+    @Column(name = "agency_id")
+    private Long agencyId;
+
     public LoginAttempt() {
     }
 
@@ -47,6 +51,9 @@ public class LoginAttempt extends BaseEntity {
 
     public String getIpAddress() { return ipAddress; }
     public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+
+    public Long getAgencyId() { return agencyId; }
+    public void setAgencyId(Long agencyId) { this.agencyId = agencyId; }
 
     public String getUserAgent() { return userAgent; }
     public void setUserAgent(String userAgent) { this.userAgent = userAgent; }

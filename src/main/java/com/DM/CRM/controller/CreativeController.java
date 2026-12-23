@@ -1,5 +1,6 @@
 package com.DM.CRM.controller;
 
+import com.DM.CRM.util.PageRequestFactory;
 import com.DM.CRM.dto.requestDto.CreativeCommentRequest;
 import com.DM.CRM.dto.requestDto.CreativeDecisionRequest;
 import com.DM.CRM.dto.requestDto.CreativeRequest;
@@ -65,7 +66,7 @@ public class CreativeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<CreativeResponse> create(@Valid @RequestBody CreativeRequest request) {
         return ApiResponse.success(creativeService.create(request), "Creative created");
     }
@@ -77,40 +78,40 @@ public class CreativeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<CreativeResponse> update(@PathVariable Long id, @Valid @RequestBody CreativeUpdateRequest request) {
         return ApiResponse.success(creativeService.update(id, request), "Creative updated");
     }
 
     @PostMapping("/{id}/versions")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<CreativeResponse> newVersion(@PathVariable Long id, @Valid @RequestBody CreativeVersionRequest request) {
         return ApiResponse.success(creativeService.newVersion(id, request), "New version sent for approval");
     }
 
     @PostMapping("/{id}/submit")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<CreativeResponse> submit(@PathVariable Long id) {
         return ApiResponse.success(creativeService.submit(id), "Sent for approval");
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<CreativeResponse> approve(@PathVariable Long id,
                                                  @Valid @RequestBody(required = false) CreativeDecisionRequest request) {
         return ApiResponse.success(creativeService.approve(id, request), "Creative approved");
     }
 
     @PostMapping("/{id}/request-changes")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','CLIENT_ADMIN')")
     public ApiResponse<CreativeResponse> requestChanges(@PathVariable Long id,
                                                         @Valid @RequestBody CreativeDecisionRequest request) {
         return ApiResponse.success(creativeService.requestChanges(id, request), "Changes requested");
     }
 
     @PostMapping("/{id}/remind")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<Void> remind(@PathVariable Long id) {
         creativeService.remind(id);
         return ApiResponse.success(null, "Reminder sent");
@@ -118,14 +119,16 @@ public class CreativeController {
 
     @PostMapping("/{id}/comments")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER','CLIENT_ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER','CLIENT_ADMIN')")
     public ApiResponse<CreativeCommentResponse> addComment(@PathVariable Long id, @Valid @RequestBody CreativeCommentRequest request) {
         return ApiResponse.success(creativeService.addComment(id, request), "Comment added");
     }
 
     @GetMapping("/{id}/history")
     @PreAuthorize("isAuthenticated()")
-    public ApiResponse<List<CreativeHistoryResponse>> history(@PathVariable Long id) {
-        return ApiResponse.success(creativeService.history(id));
+    public ApiResponse<PageResponse<CreativeHistoryResponse>> history(@PathVariable Long id,
+                                                                      @RequestParam(defaultValue = "0") int page,
+                                                                      @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(PageRequestFactory.slice(creativeService.history(id), page, size));
     }
 }

@@ -1,5 +1,7 @@
 package com.DM.CRM.controller;
 
+import com.DM.CRM.dto.responseDto.PageResponse;
+import com.DM.CRM.util.PageRequestFactory;
 import com.DM.CRM.dto.requestDto.PlanRequest;
 import com.DM.CRM.dto.requestDto.PlanUpdateRequest;
 import com.DM.CRM.dto.responseDto.ApiResponse;
@@ -33,32 +35,34 @@ public class PlanController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT')")
     public ApiResponse<List<PlanResponse>> list(@RequestParam(defaultValue = "false") boolean includeInactive) {
         return ApiResponse.success(planService.list(includeInactive));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT')")
     public ApiResponse<PlanResponse> get(@PathVariable Long id) {
         return ApiResponse.success(planService.get(id));
     }
 
     @GetMapping("/{id}/price-history")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT')")
-    public ApiResponse<List<PlanPriceResponse>> priceHistory(@PathVariable Long id) {
-        return ApiResponse.success(planService.priceHistory(id));
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT')")
+    public ApiResponse<PageResponse<PlanPriceResponse>> priceHistory(@PathVariable Long id,
+                                                                     @RequestParam(defaultValue = "0") int page,
+                                                                     @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(PageRequestFactory.slice(planService.priceHistory(id), page, size));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<PlanResponse> create(@Valid @RequestBody PlanRequest request) {
         return ApiResponse.success(planService.create(request), "Plan created");
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<PlanResponse> update(@PathVariable Long id, @Valid @RequestBody PlanUpdateRequest request) {
         return ApiResponse.success(planService.update(id, request), "Plan updated");
     }

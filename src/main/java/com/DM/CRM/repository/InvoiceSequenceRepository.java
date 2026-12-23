@@ -17,9 +17,12 @@ public interface InvoiceSequenceRepository extends JpaRepository<InvoiceSequence
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<InvoiceSequence> findByDocTypeAndFyLabel(InvoiceDocType docType, String fyLabel);
 
-    /** Creates the row for a new financial year. INSERT IGNORE: two requests at the same moment cannot clash. */
+    /**
+     * Creates the row for a new financial year. INSERT IGNORE: two requests at the same moment cannot clash.
+     * The ONLY native query in the project: Hibernate's tenant filter does not touch native SQL, so agency_id is passed in by hand.
+     */
     @Modifying(flushAutomatically = true)
-    @Query(value = "insert ignore into invoice_sequences (doc_type, fy_label, last_number, created_at, updated_at) "
-            + "values (:docType, :fyLabel, 0, utc_timestamp(6), utc_timestamp(6))", nativeQuery = true)
-    void createIfMissing(@Param("docType") String docType, @Param("fyLabel") String fyLabel);
+    @Query(value = "insert ignore into invoice_sequences (agency_id, doc_type, fy_label, last_number, created_at, updated_at) "
+            + "values (:agencyId, :docType, :fyLabel, 0, utc_timestamp(6), utc_timestamp(6))", nativeQuery = true)
+    void createIfMissing(@Param("agencyId") Long agencyId, @Param("docType") String docType, @Param("fyLabel") String fyLabel);
 }

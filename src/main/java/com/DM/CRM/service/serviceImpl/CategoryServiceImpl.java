@@ -29,7 +29,7 @@ import java.util.List;
 @Transactional
 public class CategoryServiceImpl implements CategoryService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN};
     private static final int MAX_DEPTH = 10;
 
     private final CategoryRepository categoryRepository;

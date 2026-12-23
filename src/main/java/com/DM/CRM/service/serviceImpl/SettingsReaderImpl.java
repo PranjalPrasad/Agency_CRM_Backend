@@ -1,6 +1,6 @@
 package com.DM.CRM.service.serviceImpl;
 
-import com.DM.CRM.config.AgencyProperties;
+import com.DM.CRM.service.AgencyProfile;
 import com.DM.CRM.config.InvoiceProperties;
 import com.DM.CRM.config.SecurityProperties;
 import com.DM.CRM.entity.Setting;
@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Saved value if there is one, otherwise the default from application properties (AgencyProperties, InvoiceProperties,
+ * Saved value if there is one, otherwise the default from application properties (AgencyProfile, InvoiceProperties,
  * SecurityProperties). So a fresh database behaves exactly like before Settings existed.
  */
 @Service
@@ -26,13 +26,13 @@ public class SettingsReaderImpl implements SettingsReader {
 
     private final SettingRepository settingRepository;
     private final SettingDefinitions definitions;
-    private final AgencyProperties agency;
+    private final AgencyProfile agency;
     private final InvoiceProperties invoice;
     private final SecurityProperties security;
 
     public SettingsReaderImpl(SettingRepository settingRepository,
                               SettingDefinitions definitions,
-                              AgencyProperties agency,
+                              AgencyProfile agency,
                               InvoiceProperties invoice,
                               SecurityProperties security) {
         this.settingRepository = settingRepository;

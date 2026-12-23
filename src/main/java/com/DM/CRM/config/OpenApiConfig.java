@@ -22,9 +22,9 @@ public class OpenApiConfig {
     public OpenAPI crmOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Kunash DM CRM API")
+                        .title("Agency CRM API")
                         .version("1.0")
-                        .description("Backend of the Kunash Media CRM. Every answer is { status, data, message } "
+                        .description("Backend of the multi-agency CRM. Every answer is { status, data, message } "
                                 + "or { status: ERROR, message, code }. Login first, then press Authorize and paste the access token."))
                 .addSecurityItem(new SecurityRequirement().addList(SCHEME))
                 .components(new Components().addSecuritySchemes(SCHEME, new SecurityScheme()

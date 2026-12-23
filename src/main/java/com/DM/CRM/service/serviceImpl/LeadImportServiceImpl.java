@@ -48,7 +48,7 @@ import java.util.Set;
 @Transactional
 public class LeadImportServiceImpl implements LeadImportService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final long MAX_BYTES = 5L * 1024 * 1024;
     private static final int MAX_ROWS = 5000;
     private static final int MAX_ERRORS_SHOWN = 20;

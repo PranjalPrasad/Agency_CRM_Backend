@@ -28,20 +28,20 @@ public class SchedulerController {
     }
 
     @GetMapping("/jobs")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<List<String>> jobs() {
         return ApiResponse.success(schedulerAdminService.jobs());
     }
 
     @GetMapping("/runs")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<List<JobRunResponse>> runs(@RequestParam(required = false) String job,
                                                   @RequestParam(defaultValue = "30") int limit) {
         return ApiResponse.success(schedulerAdminService.runs(job, limit));
     }
 
     @PostMapping("/jobs/{name}/run")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<JobRunResponse> runNow(@PathVariable String name) {
         return ApiResponse.success(schedulerAdminService.runNow(name), "Job finished");
     }

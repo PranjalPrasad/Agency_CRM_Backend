@@ -34,19 +34,19 @@ public class IntegrationController {
     }
 
     @GetMapping("/services")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<List<ServiceStatusResponse>> services() {
         return ApiResponse.success(integrationService.services());
     }
 
     @PostMapping("/{key}/test")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ServiceTestResponse> test(@PathVariable String key) {
         return ApiResponse.success(integrationService.test(key));
     }
 
     @GetMapping("/google/oauth/start")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<OAuthStartResponse> startGoogle(@RequestParam("client") Long clientId) {
         return ApiResponse.success(integrationService.startGoogle(clientId));
     }
@@ -60,7 +60,7 @@ public class IntegrationController {
     }
 
     @GetMapping("/google/accounts")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<List<AdAccountResponse>> googleAccounts(@RequestParam(required = false) Long clientId) {
         return ApiResponse.success(integrationService.googleAccounts(clientId));
     }

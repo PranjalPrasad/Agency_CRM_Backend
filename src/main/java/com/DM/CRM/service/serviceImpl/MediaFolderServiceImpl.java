@@ -29,7 +29,7 @@ import java.util.Map;
 @Transactional
 public class MediaFolderServiceImpl implements MediaFolderService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.DESIGNER, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.DESIGNER, Role.CLIENT_ADMIN};
 
     private final MediaFolderRepository folderRepository;
     private final MediaFileRepository fileRepository;

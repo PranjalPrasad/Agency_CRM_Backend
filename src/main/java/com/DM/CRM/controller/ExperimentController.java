@@ -39,33 +39,33 @@ public class ExperimentController {
     }
 
     @GetMapping("/campaigns/{campaignId}/experiments")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<List<ExperimentResponse>> list(@PathVariable Long campaignId) {
         return ApiResponse.success(experimentService.list(campaignId));
     }
 
     @PostMapping("/campaigns/{campaignId}/experiments")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ExperimentResponse> create(@PathVariable Long campaignId, @Valid @RequestBody ExperimentRequest request) {
         return ApiResponse.success(experimentService.create(campaignId, request), "Experiment started");
     }
 
     @PutMapping("/experiments/{id}/stats")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ExperimentResponse> updateStats(@PathVariable Long id, @Valid @RequestBody ExperimentStatsRequest request) {
         return ApiResponse.success(experimentService.updateStats(id, request), "Numbers saved");
     }
 
     @PostMapping("/experiments/{id}/winner")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<ExperimentResponse> declareWinner(@PathVariable Long id,
                                                          @Valid @RequestBody(required = false) ExperimentWinnerRequest request) {
         return ApiResponse.success(experimentService.declareWinner(id, request), "Winner saved");
     }
 
     @GetMapping("/clients/{clientId}/learnings")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER','DESIGNER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','DESIGNER')")
     public ApiResponse<PageResponse<LearningResponse>> learnings(@PathVariable Long clientId,
                                                                  @RequestParam(defaultValue = "0") int page,
                                                                  @RequestParam(defaultValue = "20") int size) {
@@ -74,7 +74,7 @@ public class ExperimentController {
 
     @PostMapping("/clients/{clientId}/learnings")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LearningResponse> addLearning(@PathVariable Long clientId, @Valid @RequestBody LearningRequest request) {
         return ApiResponse.success(experimentService.addLearning(clientId, request), "Learning saved");
     }

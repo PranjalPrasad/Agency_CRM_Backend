@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ReportFormat;
 import com.DM.CRM.enums.ReportFrequency;
 import com.DM.CRM.enums.ReportRange;
@@ -19,7 +19,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "report_schedules")
-public class ReportSchedule extends BaseEntity {
+public class ReportSchedule extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

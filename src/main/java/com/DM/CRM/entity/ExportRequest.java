@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.ExportStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +16,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "export_requests")
-public class ExportRequest extends BaseEntity {
+public class ExportRequest extends TenantEntity {
 
     @Column(name = "client_id")
     private Long clientId;

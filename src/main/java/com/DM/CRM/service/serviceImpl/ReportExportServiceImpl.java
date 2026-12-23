@@ -34,7 +34,7 @@ import java.util.Locale;
 @Transactional
 public class ReportExportServiceImpl implements ReportExportService {
 
-    private static final Role[] CAN_EXPORT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
+    private static final Role[] CAN_EXPORT = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.CLIENT_ADMIN, Role.CLIENT_VIEWER};
     private static final String REPORT_TYPE = "PERFORMANCE";
     private static final int RECENT = 20;
 
@@ -112,7 +112,7 @@ public class ReportExportServiceImpl implements ReportExportService {
         }
     }
 
-    /** Example: Kunash-report-Sharma-Garments-2026-11-01-to-2026-11-30.pdf. Only letters, digits and dashes are kept. */
+    /** Example: Report-Sharma-Garments-2026-11-01-to-2026-11-30.pdf. Only letters, digits and dashes are kept. */
     private String fileName(ReportPerformanceResponse data, ReportFormat format) {
         String scope = data.scopeLabel().replaceAll("[^A-Za-z0-9]+", "-").replaceAll("^-+|-+$", "");
         if (scope.isEmpty()) {
@@ -121,6 +121,6 @@ public class ReportExportServiceImpl implements ReportExportService {
         if (scope.length() > 60) {
             scope = scope.substring(0, 60);
         }
-        return "Kunash-report-" + scope + "-" + data.from() + "-to-" + data.to() + "." + format.getExtension().toLowerCase(Locale.ROOT);
+        return "Report-" + scope + "-" + data.from() + "-to-" + data.to() + "." + format.getExtension().toLowerCase(Locale.ROOT);
     }
 }

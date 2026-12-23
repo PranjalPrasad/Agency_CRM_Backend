@@ -26,9 +26,11 @@ public class ExportCleanupJob implements ScheduledJob {
         this.guard = guard;
     }
 
-    @Scheduled(cron = "0 0 3 * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 0 * * * *", zone = "UTC")
     public void scheduled() {
-        run(DateTimeUtil.today().toString());
+        executor.executeDaily(name(), 3, expireWork());
+        // job history belongs to the platform, not to one agency: purge once a day (UTC)
+        executor.execute(name() + "Purge", java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString(), purgeWork());
     }
 
     @Override
@@ -38,10 +40,15 @@ public class ExportCleanupJob implements ScheduledJob {
 
     @Override
     public void run(String runKey) {
-        executor.execute(name(), runKey, () -> {
-            int expired = exportRequestService.expireOld();
-            int purged = guard.purgeOlderThan(HISTORY_DAYS);
-            return "Export files expired " + expired + ", job history rows removed " + purged;
-        });
+        executor.executeForEachAgency(name(), runKey, expireWork());
+        executor.execute(name() + "Purge", runKey, purgeWork());
+    }
+
+    private JobWork expireWork() {
+        return () -> "Export files expired " + exportRequestService.expireOld();
+    }
+
+    private JobWork purgeWork() {
+        return () -> "Job history rows removed " + guard.purgeOlderThan(HISTORY_DAYS);
     }
 }

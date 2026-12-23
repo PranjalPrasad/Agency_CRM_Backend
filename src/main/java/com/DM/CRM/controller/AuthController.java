@@ -1,5 +1,8 @@
 package com.DM.CRM.controller;
 
+import com.DM.CRM.dto.requestDto.MfaResendRequest;
+import com.DM.CRM.tenant.PublicTenantEntry;
+
 import com.DM.CRM.dto.requestDto.ForgotPasswordRequest;
 import com.DM.CRM.dto.requestDto.LoginRequest;
 import com.DM.CRM.dto.requestDto.MfaSecretRequest;
@@ -29,20 +32,32 @@ public class AuthController {
 
     private final AuthService authService;
     private final LoginAttemptService loginAttemptService;
+    private final PublicTenantEntry tenantEntry;
 
-    public AuthController(AuthService authService, LoginAttemptService loginAttemptService) {
+    public AuthController(AuthService authService, LoginAttemptService loginAttemptService,
+                          PublicTenantEntry tenantEntry) {
         this.authService = authService;
         this.loginAttemptService = loginAttemptService;
+        this.tenantEntry = tenantEntry;
     }
 
     @PostMapping("/login")
     public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        tenantEntry.forLogin(request.email());
         return ApiResponse.success(authService.login(request, http.getRemoteAddr(), http.getHeader("User-Agent")));
     }
 
-    @PostMapping("/mfa/verify")
+    @PostMapping({"/mfa", "/mfa/verify"})
     public ApiResponse<LoginResponse> verifyMfa(@Valid @RequestBody MfaVerifyRequest request, HttpServletRequest http) {
+        tenantEntry.forMfaToken(request.mfaToken());
         return ApiResponse.success(authService.verifyMfa(request, http.getRemoteAddr(), http.getHeader("User-Agent")));
+    }
+
+    /** Codes come from an authenticator app, so nothing is sent. This only checks that the step is still open. */
+    @PostMapping("/mfa/resend")
+    public ApiResponse<Void> resendMfa(@Valid @RequestBody MfaResendRequest request) {
+        tenantEntry.forMfaToken(request.mfaToken());
+        return ApiResponse.success(null, "Open your authenticator app for the current code.");
     }
 
     @PostMapping("/mfa/setup")
@@ -57,6 +72,7 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ApiResponse<RefreshTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request, HttpServletRequest http) {
+        tenantEntry.forRefreshToken(request.refreshToken());
         return ApiResponse.success(authService.refresh(request, http.getRemoteAddr(), http.getHeader("User-Agent")));
     }
 
@@ -68,12 +84,14 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     public ApiResponse<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        tenantEntry.forForgotPassword(request.email());
         authService.forgotPassword(request);
         return ApiResponse.success(null, "If this email belongs to an account, a reset link is on its way.");
     }
 
     @PostMapping("/reset-password")
     public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        tenantEntry.forResetOrInviteToken(request.token());
         authService.resetPassword(request);
         return ApiResponse.success(null, "Password saved. You can sign in now.");
     }
@@ -84,7 +102,7 @@ public class AuthController {
     }
 
     @GetMapping("/login-attempts")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<PageResponse<LoginAttemptResponse>> loginAttempts(@RequestParam(required = false) String email,
                                                                          @RequestParam(defaultValue = "0") int page,
                                                                          @RequestParam(defaultValue = "20") int size) {

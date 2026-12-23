@@ -31,20 +31,20 @@ public class AddonController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE','ACCOUNTANT')")
     public ApiResponse<List<AddonResponse>> list(@RequestParam(defaultValue = "false") boolean includeInactive) {
         return ApiResponse.success(addonService.list(includeInactive));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<AddonResponse> create(@Valid @RequestBody AddonRequest request) {
         return ApiResponse.success(addonService.create(request), "Add-on created");
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<AddonResponse> update(@PathVariable Long id, @Valid @RequestBody AddonRequest request) {
         return ApiResponse.success(addonService.update(id, request), "Add-on updated");
     }

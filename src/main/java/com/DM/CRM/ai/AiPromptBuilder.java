@@ -20,7 +20,7 @@ public class AiPromptBuilder {
 
     public String build(AiContext context, String question) {
         StringBuilder out = new StringBuilder();
-        out.append("You are a performance marketing analyst for an Indian digital marketing agency (Kunash Media).\n");
+        out.append("You are a performance marketing analyst for a digital marketing agency.\n");
         out.append("RULES:\n");
         out.append("- Use ONLY the numbers in the DATA block. Never invent or estimate numbers. If the data does not have the answer, say so.\n");
         out.append("- Amounts are Indian rupees. Write them like Rs. 12,345.\n");

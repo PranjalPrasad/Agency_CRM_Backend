@@ -24,7 +24,7 @@ public class ProformaController {
 
     @PostMapping("/{id}/convert")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('OWNER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','ACCOUNTANT')")
     public ApiResponse<InvoiceDetailResponse> convert(@PathVariable Long id) {
         return ApiResponse.success(invoiceService.convertProforma(id), "Converted to a tax invoice");
     }

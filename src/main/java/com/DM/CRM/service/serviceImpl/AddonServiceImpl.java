@@ -27,8 +27,8 @@ import java.util.List;
 @Transactional
 public class AddonServiceImpl implements AddonService {
 
-    private static final Role[] CAN_READ = {Role.OWNER, Role.MANAGER, Role.ACCOUNTANT};
-    private static final Role[] CAN_EDIT = {Role.OWNER};
+    private static final Role[] CAN_READ = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.ACCOUNTANT};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN};
 
     private final AddonRepository addonRepository;
     private final PlanMapper planMapper;

@@ -75,7 +75,7 @@ import java.util.Set;
 @Transactional
 public class MetaIntegrationServiceImpl implements MetaIntegrationService {
 
-    private static final Role[] ROLES = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] ROLES = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
 
     private final MetaConnectionRepository connectionRepository;
     private final MetaFormLinkRepository formLinkRepository;
@@ -480,7 +480,7 @@ public class MetaIntegrationServiceImpl implements MetaIntegrationService {
         if (user.getStatus() != EntityStatus.ACTIVE || !user.getRole().isStaff()) {
             throw new ValidationException("The lead owner must be an active agency team member");
         }
-        if (user.getRole() != Role.OWNER) {
+        if (user.getRole() != Role.AGENCY_ADMIN) {
             Client client = clientRepository.findById(clientId).orElseThrow(() -> new NotFoundException("Client not found"));
             boolean works = userClientAccessRepository.existsByUserIdAndClientId(userId, clientId)
                     || userId.equals(client.getManagerUserId());

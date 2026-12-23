@@ -1,16 +1,24 @@
 package com.DM.CRM.dto.responseDto;
 
-/**
- * Login answer.
- * mfaRequired = true: only mfaToken is filled. Call POST /api/auth/mfa/verify next.
- * mfaRequired = false: accessToken, refreshToken, expiresInSeconds and user are filled.
- */
+import com.DM.CRM.enums.Role;
+
+import java.util.Map;
+
+/** Login and MFA answer. When mfaRequired is true only mfaToken is filled. */
 public record LoginResponse(
         boolean mfaRequired,
         String mfaToken,
-        String accessToken,
+        String token,
         String refreshToken,
-        String tokenType,
         long expiresInSeconds,
-        UserResponse user) {
+        LoginUser user,
+        LoginAgency agency,
+        Map<String, Boolean> flags) {
+
+    public record LoginUser(Long id, String name, String email, Role role, Long clientId) {
+    }
+
+    public record LoginAgency(Long id, String name, String status, String currency, String timeZone,
+                              String country, String logoPath) {
+    }
 }

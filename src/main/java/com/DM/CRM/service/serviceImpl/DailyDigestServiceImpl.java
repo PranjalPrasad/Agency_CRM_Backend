@@ -33,7 +33,7 @@ import java.util.List;
 public class DailyDigestServiceImpl implements DailyDigestService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DailyDigestServiceImpl.class);
-    private static final Role[] RECIPIENT_ROLES = {Role.OWNER, Role.MANAGER};
+    private static final Role[] RECIPIENT_ROLES = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final int QUEUE_SHOWN = 5;
 
     private final UserRepository userRepository;

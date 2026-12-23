@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.TaskLogKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "task_logs")
-public class TaskLog extends BaseEntity {
+public class TaskLog extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

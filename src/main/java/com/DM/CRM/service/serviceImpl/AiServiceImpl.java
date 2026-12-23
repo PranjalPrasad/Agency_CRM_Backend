@@ -35,7 +35,7 @@ import java.time.Instant;
 public class AiServiceImpl implements AiService {
 
     private static final Logger LOG = LoggerFactory.getLogger(AiServiceImpl.class);
-    private static final Role[] CAN_USE = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] CAN_USE = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final int DAILY_LIMIT = 50;
     private static final int MAX_ANSWER = 4000;
 

@@ -1,6 +1,6 @@
 package com.DM.CRM.service.serviceImpl;
 
-import com.DM.CRM.config.AgencyProperties;
+import com.DM.CRM.service.AgencyProfile;
 import com.DM.CRM.config.InvoiceProperties;
 import com.DM.CRM.dto.requestDto.InvoiceCancelRequest;
 import com.DM.CRM.dto.requestDto.InvoiceGenerateRequest;
@@ -91,9 +91,9 @@ public class InvoiceServiceImpl implements InvoiceService {
     private static final Logger log = LoggerFactory.getLogger(InvoiceServiceImpl.class);
     private static final DateTimeFormatter DATE_TEXT = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
 
-    private static final Role[] CAN_WRITE = {Role.OWNER, Role.ACCOUNTANT};
-    private static final Role[] CAN_READ = {Role.OWNER, Role.MANAGER, Role.ACCOUNTANT, Role.CLIENT_ADMIN};
-    private static final Role[] CAN_SEE_STATS = {Role.OWNER, Role.MANAGER, Role.ACCOUNTANT};
+    private static final Role[] CAN_WRITE = {Role.AGENCY_ADMIN, Role.ACCOUNTANT};
+    private static final Role[] CAN_READ = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.ACCOUNTANT, Role.CLIENT_ADMIN};
+    private static final Role[] CAN_SEE_STATS = {Role.AGENCY_ADMIN, Role.EXECUTIVE, Role.ACCOUNTANT};
     private static final List<InvoiceStatus> OPEN = List.of(InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE);
 
     private final InvoiceRepository invoiceRepository;
@@ -112,7 +112,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final AuditService auditService;
     private final NotificationService notificationService;
     private final EmailProvider emailProvider;
-    private final AgencyProperties agency;
+    private final AgencyProfile agency;
     private final InvoiceProperties invoiceProperties;
 
     public InvoiceServiceImpl(InvoiceRepository invoiceRepository,
@@ -131,7 +131,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                               AuditService auditService,
                               NotificationService notificationService,
                               EmailProvider emailProvider,
-                              AgencyProperties agency,
+                              AgencyProfile agency,
                               InvoiceProperties invoiceProperties) {
         this.invoiceRepository = invoiceRepository;
         this.itemRepository = itemRepository;

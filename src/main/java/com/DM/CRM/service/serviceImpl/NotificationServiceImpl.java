@@ -118,7 +118,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public NotificationCountResponse sendTest() {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         Long userId = currentUserService.getUserId();
         NotificationRequest request = new NotificationRequest(NotificationType.GENERAL,
@@ -147,7 +147,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     public void notifyAgencyTeam(Long clientId, NotificationRequest request) {
         Set<Long> candidates = new LinkedHashSet<>(
-                userRepository.findIdsByRoleAndStatus(Role.OWNER, EntityStatus.ACTIVE));
+                userRepository.findIdsByRoleAndStatus(Role.AGENCY_ADMIN, EntityStatus.ACTIVE));
         clientRepository.findById(clientId).ifPresent(client -> {
             if (client.getManagerUserId() != null) {
                 candidates.add(client.getManagerUserId());

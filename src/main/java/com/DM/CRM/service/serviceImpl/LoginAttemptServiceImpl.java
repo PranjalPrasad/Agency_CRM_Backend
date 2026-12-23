@@ -39,19 +39,21 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
         attempt.setFailureReason(request.failureReason());
         attempt.setIpAddress(request.ipAddress());
         attempt.setUserAgent(request.userAgent());
+        attempt.setAgencyId(com.DM.CRM.tenant.TenantContext.agencyIdOrNull());
         loginAttemptRepository.save(attempt);
     }
 
     @Override
     @Transactional(readOnly = true)
     public PageResponse<LoginAttemptResponse> list(String email, int page, int size) {
-        currentUserService.assertAnyRole(Role.OWNER);
+        currentUserService.assertAnyRole(Role.AGENCY_ADMIN);
 
         Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
                 Sort.by(Sort.Direction.DESC, "createdAt"));
+        Long agencyId = com.DM.CRM.tenant.TenantContext.requireAgencyId();
         Page<LoginAttempt> result = (email == null || email.isBlank())
-                ? loginAttemptRepository.findAll(pageable)
-                : loginAttemptRepository.findByEmailIgnoreCase(email.trim(), pageable);
+                ? loginAttemptRepository.findByAgencyId(agencyId, pageable)
+                : loginAttemptRepository.findByAgencyIdAndEmailIgnoreCase(agencyId, email.trim(), pageable);
         List<LoginAttemptResponse> content = result.getContent().stream().map(this::toResponse).toList();
         return PageResponse.of(content, result);
     }

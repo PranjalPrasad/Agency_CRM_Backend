@@ -22,9 +22,9 @@ public class ScheduledReportJob implements ScheduledJob {
         this.reportRunService = reportRunService;
     }
 
-    @Scheduled(cron = "0 0 7 * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 0 * * * *", zone = "UTC")
     public void scheduled() {
-        run(DateTimeUtil.today().toString());
+        executor.executeDaily(name(), 7, work());
     }
 
     @Override
@@ -34,6 +34,10 @@ public class ScheduledReportJob implements ScheduledJob {
 
     @Override
     public void run(String runKey) {
-        executor.execute(name(), runKey, () -> reportRunService.runDue());
+        executor.executeForEachAgency(name(), runKey, work());
+    }
+
+    private JobWork work() {
+        return () -> reportRunService.runDue();
     }
 }

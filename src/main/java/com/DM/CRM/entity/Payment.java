@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import com.DM.CRM.enums.PaymentMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "payments")
-public class Payment extends BaseEntity {
+public class Payment extends TenantEntity {
 
     @Column(name = "client_id", nullable = false)
     private Long clientId;

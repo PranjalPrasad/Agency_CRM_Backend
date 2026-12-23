@@ -28,7 +28,6 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
      * includeTests = false hides test leads.
      */
     @Query("select l from Lead l where (:allClients = true or l.clientId in :ids) "
-            + "and l.convertedClientId is null "
             + "and (:includeTests = true or l.test = false) "
             + "and (:campaignId is null or l.campaignId = :campaignId) "
             + "and (:stageId is null or l.stageId = :stageId) "
@@ -52,7 +51,7 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
 
     /** Rows of [stageId, count] (test leads left out) for the cards on top of the Leads screen. */
     @Query("select l.stageId, count(l) from Lead l where (:allClients = true or l.clientId in :ids) "
-            + "and l.test = false and l.convertedClientId is null group by l.stageId")
+            + "and l.test = false group by l.stageId")
     List<Object[]> countPerStage(@Param("allClients") boolean allClients, @Param("ids") Collection<Long> ids);
 
     /** Open leads whose follow-up date is between from and to (both included). Test leads left out. */

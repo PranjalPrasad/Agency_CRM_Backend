@@ -1,5 +1,8 @@
 package com.DM.CRM.controller;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import com.DM.CRM.dto.responseDto.PageResponse;
+import com.DM.CRM.util.PageRequestFactory;
 import com.DM.CRM.dto.requestDto.ExportRequestCreateRequest;
 import com.DM.CRM.dto.requestDto.NotificationPrefsRequest;
 import com.DM.CRM.dto.requestDto.SettingsUpdateRequest;
@@ -54,7 +57,7 @@ public class SettingsController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<SettingsResponse> getAll() {
         return ApiResponse.success(settingsService.getAll());
     }
@@ -66,7 +69,7 @@ public class SettingsController {
     }
 
     @PutMapping("/{section}")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<SettingSectionResponse> update(@PathVariable String section,
                                                       @Valid @RequestBody SettingsUpdateRequest request) {
         return ApiResponse.success(settingsService.update(section, request), "Settings saved");
@@ -75,13 +78,13 @@ public class SettingsController {
     // ---------------------------------------------------------- notification channels
 
     @GetMapping("/notification-prefs")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<List<NotificationPrefResponse>> notificationPrefs() {
         return ApiResponse.success(prefService.list());
     }
 
     @PutMapping("/notification-prefs")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<List<NotificationPrefResponse>> updateNotificationPrefs(
             @Valid @RequestBody NotificationPrefsRequest request) {
         return ApiResponse.success(prefService.update(request), "Notification settings saved");
@@ -90,21 +93,22 @@ public class SettingsController {
     // ---------------------------------------------------------- data export
 
     @GetMapping("/export-requests")
-    @PreAuthorize("hasRole('OWNER')")
-    public ApiResponse<List<ExportRequestResponse>> exportRequests() {
-        return ApiResponse.success(exportService.list());
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
+    public ApiResponse<PageResponse<ExportRequestResponse>> exportRequests(@RequestParam(defaultValue = "0") int page,
+                                                                           @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(PageRequestFactory.slice(exportService.list(), page, size));
     }
 
     @PostMapping("/export-requests")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ApiResponse<ExportRequestResponse> createExport(
             @Valid @RequestBody(required = false) ExportRequestCreateRequest request) {
         return ApiResponse.success(exportService.create(request), "Export requested");
     }
 
     @GetMapping("/export-requests/{id}/download")
-    @PreAuthorize("hasRole('OWNER')")
+    @PreAuthorize("hasRole('AGENCY_ADMIN')")
     public ResponseEntity<Resource> downloadExport(@PathVariable Long id) {
         ExportDownloadResponse file = exportService.download(id);
         ContentDisposition disposition = ContentDisposition.attachment()

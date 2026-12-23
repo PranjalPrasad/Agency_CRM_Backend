@@ -109,7 +109,7 @@ class AuditHashChainTest {
 
         assertThat(result.valid()).isTrue();
         assertThat(result.checked()).isEqualTo(3);
-        verify(currentUserService).assertAnyRole(Role.OWNER);
+        verify(currentUserService).assertAnyRole(Role.AGENCY_ADMIN);
     }
 
     @Test

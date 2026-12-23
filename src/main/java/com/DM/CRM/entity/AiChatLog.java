@@ -1,6 +1,6 @@
 package com.DM.CRM.entity;
 
-import com.DM.CRM.base.BaseEntity;
+import com.DM.CRM.base.TenantEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "ai_chat_log")
-public class AiChatLog extends BaseEntity {
+public class AiChatLog extends TenantEntity {
 
     @Column(name = "user_id", nullable = false)
     private Long userId;

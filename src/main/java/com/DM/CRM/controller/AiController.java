@@ -28,13 +28,13 @@ public class AiController {
     }
 
     @PostMapping("/campaigns/ask")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<AiAnswerResponse> askAboutCampaigns(@Valid @RequestBody AiAskRequest request) {
         return ApiResponse.success(aiService.askAboutCampaigns(request));
     }
 
     @GetMapping("/status")
-    @PreAuthorize("hasAnyRole('OWNER','MANAGER','ADS_MANAGER')")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<AiStatusResponse> status() {
         return ApiResponse.success(aiService.status());
     }

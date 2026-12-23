@@ -36,7 +36,7 @@ import java.util.List;
 @Transactional
 public class CampaignMetricServiceImpl implements CampaignMetricService {
 
-    private static final Role[] CAN_EDIT = {Role.OWNER, Role.MANAGER, Role.ADS_MANAGER};
+    private static final Role[] CAN_EDIT = {Role.AGENCY_ADMIN, Role.EXECUTIVE};
     private static final LocalDate FAR_PAST = LocalDate.of(2000, 1, 1);
     private static final LocalDate FAR_FUTURE = LocalDate.of(2100, 12, 31);
     private static final String SOURCE_MANUAL = "MANUAL";
