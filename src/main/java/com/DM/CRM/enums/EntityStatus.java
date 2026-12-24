@@ -9,7 +9,9 @@ public enum EntityStatus {
     INACTIVE("Inactive"),
     INVITED("Invited"),
     DISABLED("Disabled"),
-    ARCHIVED("Archived");
+    ARCHIVED("Archived"),
+    PAUSED("Paused"),
+    COMPLETED("Completed");
 
     private final String label;
 

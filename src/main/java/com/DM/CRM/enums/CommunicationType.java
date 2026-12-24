@@ -11,7 +11,10 @@ public enum CommunicationType {
     FEEDBACK("Feedback", false),
     REQUIREMENT_CHANGE("Requirement change", false),
     APPROVAL("Approval", false),
-    COMMITMENT("Commitment", false);
+    COMMITMENT("Commitment", false),
+    NOTE("Note", true),
+    CALL("Call", true),
+    WORK_DONE("Work done", false);
 
     private final String label;
     private final boolean channel;

@@ -1,5 +1,8 @@
 package com.DM.CRM.controller;
 
+import com.DM.CRM.dto.requestDto.LeadStageRequest;
+import com.DM.CRM.exception.ValidationException;
+import com.DM.CRM.repository.PipelineStageRepository;
 import com.DM.CRM.dto.requestDto.LeadActivityRequest;
 import com.DM.CRM.dto.requestDto.LeadOwnerRequest;
 import com.DM.CRM.dto.requestDto.LeadRequest;
@@ -54,10 +57,14 @@ public class LeadController {
     private final LeadImportService importService;
     private final LeadExportService exportService;
 
-    public LeadController(LeadService leadService,
+    private final PipelineStageRepository stageRepository;
+
+    public LeadController(PipelineStageRepository stageRepository,
+                          LeadService leadService,
                           PipelineConfigService pipelineConfigService,
                           LeadImportService importService,
                           LeadExportService exportService) {
+        this.stageRepository = stageRepository;
         this.leadService = leadService;
         this.pipelineConfigService = pipelineConfigService;
         this.importService = importService;
@@ -149,6 +156,19 @@ public class LeadController {
     @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
     public ApiResponse<LeadResponse> changeStage(@PathVariable Long id, @Valid @RequestBody LeadStatusRequest request) {
         return ApiResponse.success(leadService.changeStage(id, request), "Stage changed");
+    }
+
+    @PatchMapping("/{id}/stage")
+    @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
+    public ApiResponse<LeadResponse> changeStageByName(@PathVariable Long id,
+                                                       @Valid @RequestBody LeadStageRequest request) {
+        Long stageId = stageRepository.findAllByOrderBySortOrderAsc().stream()
+                .filter(s -> s.getName().equalsIgnoreCase(request.stage().trim()))
+                .findFirst()
+                .orElseThrow(() -> new ValidationException("Stage not found"))
+                .getId();
+        return ApiResponse.success(leadService.changeStage(id, new LeadStatusRequest(stageId, request.lostReason())),
+                "Stage changed");
     }
 
     @PatchMapping("/{id}/owner")

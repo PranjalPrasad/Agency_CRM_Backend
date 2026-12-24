@@ -1,6 +1,7 @@
 package com.DM.CRM.controller;
 
 import com.DM.CRM.dto.requestDto.ClientContactRequest;
+import com.DM.CRM.dto.requestDto.ClientListFilter;
 import com.DM.CRM.dto.requestDto.ClientRequest;
 import com.DM.CRM.dto.requestDto.ClientStatusRequest;
 import com.DM.CRM.dto.requestDto.CommunicationDoneRequest;
@@ -12,7 +13,6 @@ import com.DM.CRM.dto.responseDto.ClientResponse;
 import com.DM.CRM.dto.responseDto.CommunicationResponse;
 import com.DM.CRM.dto.responseDto.PageResponse;
 import com.DM.CRM.enums.CommunicationType;
-import com.DM.CRM.enums.EntityStatus;
 import com.DM.CRM.service.ClientService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -26,8 +26,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -49,19 +51,16 @@ public class ClientController {
 
     @GetMapping("/clients")
     @PreAuthorize("isAuthenticated()")
-    public ApiResponse<PageResponse<ClientResponse>> list(@RequestParam(required = false) String q,
-                                                          @RequestParam(required = false) EntityStatus status,
-                                                          @RequestParam(required = false) Long managerUserId,
-                                                          @RequestParam(defaultValue = "0") int page,
-                                                          @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.success(clientService.list(q, status, managerUserId, page, size));
+    public ApiResponse<PageResponse<ClientResponse>> list(ClientListFilter filter) {
+        return ApiResponse.success(clientService.list(filter));
     }
 
-    @PostMapping("/clients")
+    @PostMapping(value = "/clients", consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('AGENCY_ADMIN')")
-    public ApiResponse<ClientResponse> create(@Valid @RequestBody ClientRequest request) {
-        return ApiResponse.success(clientService.create(request), "Client created");
+    public ApiResponse<ClientResponse> create(@Valid @RequestPart("data") ClientRequest request,
+                                              @RequestPart(value = "logo", required = false) MultipartFile logo) {
+        return ApiResponse.success(clientService.create(request, logo), "Client created");
     }
 
     @GetMapping("/clients/{id}")
@@ -70,10 +69,12 @@ public class ClientController {
         return ApiResponse.success(clientService.get(id));
     }
 
-    @PutMapping("/clients/{id}")
+    @PutMapping(value = "/clients/{id}", consumes = "multipart/form-data")
     @PreAuthorize("hasAnyRole('AGENCY_ADMIN','EXECUTIVE')")
-    public ApiResponse<ClientResponse> update(@PathVariable Long id, @Valid @RequestBody ClientRequest request) {
-        return ApiResponse.success(clientService.update(id, request), "Client updated");
+    public ApiResponse<ClientResponse> update(@PathVariable Long id,
+                                              @Valid @RequestPart("data") ClientRequest request,
+                                              @RequestPart(value = "logo", required = false) MultipartFile logo) {
+        return ApiResponse.success(clientService.update(id, request, logo), "Client updated");
     }
 
     @PatchMapping("/clients/{id}/status")

@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 
-public interface ClientRepository extends JpaRepository<Client, Long> {
+public interface ClientRepository extends JpaRepository<Client, Long>, ClientSearchRepository {
 
     boolean existsByNameIgnoreCase(String name);
 
@@ -40,4 +40,27 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
             + "and lower(e.name) like lower(concat('%', :q, '%')) order by e.name")
     java.util.List<com.DM.CRM.dto.responseDto.OptionResponse> findOptions(@org.springframework.data.repository.query.Param("q") String q, @org.springframework.data.repository.query.Param("all") boolean all, @org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids,
                                                                           org.springframework.data.domain.Pageable limit);
+
+    /** For the summary cards: everything the user may see, except archived clients. */
+    @Query("select c from Client c where (:all = true or c.id in :ids) "
+            + "and c.status <> com.DM.CRM.enums.EntityStatus.ARCHIVED")
+    java.util.List<Client> findVisible(@Param("all") boolean all, @Param("ids") Collection<Long> ids);
+
+    @Query("select new com.DM.CRM.dto.responseDto.ClientCountRow(x.clientId, count(x)) from Campaign x "
+            + "where x.clientId in :ids group by x.clientId")
+    java.util.List<com.DM.CRM.dto.responseDto.ClientCountRow> countCampaigns(@Param("ids") Collection<Long> ids);
+
+    @Query("select new com.DM.CRM.dto.responseDto.ClientCountRow(x.clientId, count(x)) from Lead x "
+            + "where x.clientId in :ids group by x.clientId")
+    java.util.List<com.DM.CRM.dto.responseDto.ClientCountRow> countLeads(@Param("ids") Collection<Long> ids);
+
+    @Query("select new com.DM.CRM.dto.responseDto.ClientSpendRow(x.clientId, sum(x.spend)) from CampaignMetric x "
+            + "where x.clientId in :ids group by x.clientId")
+    java.util.List<com.DM.CRM.dto.responseDto.ClientSpendRow> sumSpend(@Param("ids") Collection<Long> ids);
+
+    @Query("select new com.DM.CRM.dto.responseDto.PendingApprovalResponse(x.id, x.title, x.submittedAt) "
+            + "from Creative x where x.clientId = :clientId "
+            + "and x.status = com.DM.CRM.enums.CreativeStatus.WAITING_FOR_APPROVAL order by x.submittedAt desc")
+    java.util.List<com.DM.CRM.dto.responseDto.PendingApprovalResponse> findPendingApprovals(
+            @Param("clientId") Long clientId, Pageable limit);
 }

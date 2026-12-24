@@ -63,6 +63,33 @@ public class Client extends TenantEntity {
     @Column(name = "client_since")
     private LocalDate clientSince;
 
+    @Column(name = "country", length = 2)
+    private String country;
+
+    @Column(name = "currency", length = 3)
+    private String currency;
+
+    @Column(name = "time_zone", length = 60)
+    private String timeZone;
+
+    @Column(name = "business_type", length = 80)
+    private String businessType;
+
+    @Column(name = "project_start")
+    private LocalDate startDate;
+
+    @Column(name = "project_end")
+    private LocalDate endDate;
+
+    @Column(name = "package_link", length = 500)
+    private String packageLink;
+
+    @Column(name = "package_name", length = 60)
+    private String plan;
+
+    @Column(name = "tax_id", length = 40)
+    private String taxId;
+
     public Client() {
     }
 
@@ -110,4 +137,31 @@ public class Client extends TenantEntity {
 
     public LocalDate getClientSince() { return clientSince; }
     public void setClientSince(LocalDate clientSince) { this.clientSince = clientSince; }
+
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
+
+    public String getCurrency() { return currency; }
+    public void setCurrency(String currency) { this.currency = currency; }
+
+    public String getTimeZone() { return timeZone; }
+    public void setTimeZone(String timeZone) { this.timeZone = timeZone; }
+
+    public String getBusinessType() { return businessType; }
+    public void setBusinessType(String businessType) { this.businessType = businessType; }
+
+    public LocalDate getStartDate() { return startDate; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+
+    public LocalDate getEndDate() { return endDate; }
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+
+    public String getPackageLink() { return packageLink; }
+    public void setPackageLink(String packageLink) { this.packageLink = packageLink; }
+
+    public String getPlan() { return plan; }
+    public void setPlan(String plan) { this.plan = plan; }
+
+    public String getTaxId() { return taxId; }
+    public void setTaxId(String taxId) { this.taxId = taxId; }
 }
